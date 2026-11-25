@@ -108,6 +108,10 @@
         "sitemap_url": "https://carreiras.exemplo.test/sitemap.xml",
         "job_path": "^/jobs/(?<slug>[a-z0-9-]+)/?$"
       }
-    }
+    },
+    { "id": "carga-de-trabalhos", "adapter": "carga-de-trabalhos", "enabled": true, "profile": ["emprego"], "params": {} },
+    { "id": "realworkfromanywhere", "adapter": "realworkfromanywhere", "enabled": true, "profile": ["emprego", "freelance"], "params": { "extra_feeds": ["https://www.realworkfromanywhere.com/remote-sales-and-marketing-jobs/rss.xml"] } },
+    { "id": "a16z-speedrun", "adapter": "a16z-speedrun", "enabled": true, "profile": ["emprego", "freelance"], "params": { "source": "ojobinho", "page_size": 50, "max_pages": 1 } },
+    { "id": "joonow", "adapter": "joonow", "enabled": true, "profile": ["emprego"], "params": { "country": "BR", "limit": 50, "max_pages": 1 } }
   ]
 }
