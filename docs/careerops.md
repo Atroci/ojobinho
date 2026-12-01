@@ -69,6 +69,8 @@ node ojobinho.mjs reposts --json
 
 Agrupa, dentro da mesma fonte, `company_key` e o conjunto de palavras do título. Entra no grupo quando há URLs diferentes, vistas em pelo menos dois dias, com intervalo mínimo de 1 dia e janela de 90. `--window`, `--min-span` e `--retain-days` mudam essas contas. `--retain-days` não apaga linha nenhuma: só ignora `first_seen_at` mais antigo que isso. Fontes agregadoras (Remote OK, ITJobs, Gupy de busca, e as outras em `lib/careerops/origem.mjs`) não entram. O scan também recalcula as marcas. `status` e `digest` mostram a conta. `evaluate --new` devolve a vaga marcada por último, sem a tirar da fila.
 
+Se o mesmo `cluster_id` tiver a cópia do quadro do empregador (Greenhouse, Lever, Ashby, Oracle HCM, Workable ou sitemap) e a cópia de um agregador, `evaluate --new` e o `digest` devolvem só a do empregador. A do agregador continua no banco. `employer_url` guarda a URL do quadro quando ela já veio na vaga ou quando a cópia do empregador está no mesmo cluster. A ideia segue o career-ops (MIT, `02c293d` e `703b2df`), sem sonda de rede.
+
 A regra segue o detetor do career-ops (MIT, `detect-reposts.mjs`). O código é deste repositório.
 
 ## Fecho

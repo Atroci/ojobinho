@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS listings (
   repost_count INTEGER NOT NULL DEFAULT 0,
   ghost_suspect INTEGER NOT NULL DEFAULT 0,
   closes_at TEXT,
+  employer_url TEXT,
   UNIQUE (source, native_id)
 );
 
