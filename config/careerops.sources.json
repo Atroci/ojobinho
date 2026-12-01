@@ -51,6 +51,7 @@
           { "host": "ecyq.fa.em2.oraclecloud.com", "siteNumber": "CX_1", "company": "DNV" }
         ]
       }
-    }
+    },
+    { "id": "itjobs", "adapter": "itjobs", "enabled": true, "profile": ["emprego"], "params": {} }
   ]
 }
