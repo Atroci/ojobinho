@@ -36,6 +36,8 @@ Os quadros Greenhouse, Lever e Ashby de empresas em Portugal e na Europa estão 
 
 Emprego usa `modes/avaliar.md`. Freelance usa `modes/avaliar-freelance.md`. Os valores reais de preço e portfólio ficam em `config/perfis/*.md` e `config/regras.json`, ambos fora do Git. O repositório só traz exemplo.
 
+`pay_floor_hourly_usd` continua a ser um piso em USD por hora. Antes da comparação, `pay_max` (ou `pay_min`, se não houver teto) é convertido com `pay_period` e `pay_currency` usando `config/cambio.json`. Hora em USD fica na mesma conta de antes. Mês, ano, dia e semana, e moedas da tabela, passam pela mesma régua. Moeda desconhecida ou período `fixed` não entra nesse piso; o piso de projeto fechado continua em `pay_floor_fixed`. As taxas são estáticas. Não há API de câmbio. A conversão de período segue a ideia do JobSpy v1.5.0, sem o runtime de lá.
+
 Uma vaga é avaliada uma vez por perfil, avaliador e hash de conteúdo. Mudou o texto que entra na decisão, o hash muda e a vaga volta para `evaluate --new`.
 
 ## Sete dias de sombra
