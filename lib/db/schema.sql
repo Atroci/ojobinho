@@ -72,6 +72,7 @@ CREATE TABLE IF NOT EXISTS listings (
   description TEXT NOT NULL DEFAULT '',
   repost_count INTEGER NOT NULL DEFAULT 0,
   ghost_suspect INTEGER NOT NULL DEFAULT 0,
+  closes_at TEXT,
   UNIQUE (source, native_id)
 );
 

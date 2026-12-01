@@ -67,6 +67,10 @@ Agrupa, dentro da mesma fonte, `company_key` e o conjunto de palavras do título
 
 A regra segue o detetor do career-ops (MIT, `detect-reposts.mjs`). O código é deste repositório.
 
+## Fecho
+
+`closes_at` guarda o dia ou o instante em que o anúncio deixa de aceitar candidatura, quando a fonte manda esse campo (`validThrough`, `PostingEndDate` e os nomes vizinhos). `evaluate --new` e `digest` não devolvem vaga cujo fecho já passou. No dia civil, sem hora, a vaga continua na fila até o dia seguinte em UTC. A ideia vem do career-ops (MIT, `6360bbb` e `8f59e4a`).
+
 ## O que não é varrido
 
 Upwork chega por `ingest --source upwork --file ...`, a partir do conector oficial. Workana e Freelanceradar chegam pelo mesmo comando, a partir de alerta de e-mail. Fiverr, Contra e PeoplePerHour são stubs. Wellfound e Computrabajo ficam desligados. A ponte opcional para um checkout do career-ops também fica desligada.

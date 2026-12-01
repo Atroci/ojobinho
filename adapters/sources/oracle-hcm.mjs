@@ -1,3 +1,4 @@
+import { lerFecho } from "../../lib/careerops/fecho.mjs";
 import { buscarJson, pausa } from "../../lib/careerops/http.mjs";
 import { limitar, normalizarChave, paraIso } from "../../lib/careerops/text.mjs";
 
@@ -196,6 +197,7 @@ export function normalizarOracleHcm(vaga) {
     location,
     remote: codigo === "ORA_REMOTE" || REMOTO.test(`${title} ${location}`),
     posted_at: paraIso(vaga.PostedDate),
+    closes_at: lerFecho(vaga),
     description: limitar(vaga.ShortDescriptionStr),
     raw: {
       id,

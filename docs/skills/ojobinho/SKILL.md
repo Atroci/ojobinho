@@ -102,3 +102,5 @@ node ojobinho.mjs reposts --json
 ```
 
 `--retain-days N` não apaga vaga.
+
+Vaga com `closes_at` já passado não volta em `evaluate --new` nem no `digest`. Não peça modelo para ela.
