@@ -18,13 +18,19 @@ O processo termina sozinho. A saída é um único objeto:
 - `errors`: quantas fontes devolveram erro
 - `sources[]`: `id`, `ok`, `rows`, `new`, `changed`, `error`, `skipped`
 
-`skipped` pode ser `not-due`, `rate-limit` ou `policy`. Isso não é falha. Código 0 se alguma fonte correu ou se nenhuma estava no prazo. Código 2 se todas as tentativas falharam. Código 3 se outra execução segura a trava `data/careerops.lock`.
+`skipped` pode ser `not-due`, `rate-limit` ou `policy`. Isso não é falha. Cada fonte também traz `status`: `ok`, `fail`, `partial` ou `skipped`. `partial` quer dizer que o quadro devolveu páginas a menos. Código 0 se alguma fonte correu ou se nenhuma estava no prazo. Código 2 se todas as tentativas falharam. Código 3 se outra execução segura a trava `data/careerops.lock`.
+
+Um timeout, um HTTP 5xx ou um 429 é tentado outra vez, uma só, com pausa. No 429 a pausa usa `Retry-After` até 30 segundos, senão 2 segundos. A ideia segue o career-ops (MIT, `bf5d0fc` e `7b0d9b1`).
 
 Sem `--json`, a última linha é `CAREEROPS_SUMMARY` mais o mesmo objeto.
 
 ## Agenda
 
 `config/agenda.json` guarda o intervalo mínimo, em minutos, e o teto de corridas por dia no fuso `Europe/Lisbon`. O padrão é 240 minutos, ou seja, no máximo cerca de 6 vezes por dia. Remotive fica em 360 minutos e no máximo 4 corridas por dia. 99Freelas fica em 720 minutos, no máximo 2 corridas, e no máximo 3 páginas da listagem pública. Oracle HCM (`oracle-hcm`) também fica em 720 minutos e no máximo 2 corridas: a Oracle documenta o JSON de carreiras como uso interno, então a allowlist só aceita `*.oraclecloud.com`, a pausa entre páginas é de 1,2 s e não há login nem formulário.
+
+`workable` pede o widget público de cada slug em `params.accounts`. Não existe coleta do XML global `https://www.workable.com/boards/workable.xml`. `sitemap-exemplo` nasce desligado: para usar, copie a fonte, ponha `enabled` em true e troque `company`, `sitemap_url` e `job_path` (o grupo `(?<slug>...)` vira o título). O coletor não abre a página da vaga. Ideia do career-ops (MIT) e do ats-scrapers v0.4.0 (MIT).
+
+Os quadros Greenhouse, Lever e Ashby de empresas em Portugal e na Europa estão em `config/careerops.sources.json`, cada um com o seu `id` e `enabled`. Para desligar um, mude `enabled` para false. `oracle-hcm-eu` lista cinco tenants a mais (ArcelorMittal Poland, BTicino, Garrett Motion, illycaffe, INWIT) e nasce desligado, porque a Oracle trata o JSON como uso interno. A lista é curta de propósito. A ideia de quadros locais segue o career-ops (MIT, `680874e` e `267408a`); aqui só entram adaptadores que o oJobinho já tem.
 
 `node ojobinho.mjs tune --json` lê o rendimento gravado em cada corrida (tentativas, vagas novas, hora da última vaga nova, taxa de erro) e recomenda `faster`, `slower` ou `keep`. A sugestão nunca fica abaixo do piso da fonte nem acima de um dia. `tune --apply` só grava `data/agenda.local.json`, que o Git ignora, e só deve rodar depois de um sim.
 
@@ -33,6 +39,8 @@ Sem `--json`, a última linha é `CAREEROPS_SUMMARY` mais o mesmo objeto.
 ## Perfis
 
 Emprego usa `modes/avaliar.md`. Freelance usa `modes/avaliar-freelance.md`. Os valores reais de preço e portfólio ficam em `config/perfis/*.md` e `config/regras.json`, ambos fora do Git. O repositório só traz exemplo.
+
+`pay_floor_hourly_usd` continua a ser um piso em USD por hora. Antes da comparação, `pay_max` (ou `pay_min`, se não houver teto) é convertido com `pay_period` e `pay_currency` usando `config/cambio.json`. Hora em USD fica na mesma conta de antes. Mês, ano, dia e semana, e moedas da tabela, passam pela mesma régua. Moeda desconhecida ou período `fixed` não entra nesse piso; o piso de projeto fechado continua em `pay_floor_fixed`. As taxas são estáticas. Não há API de câmbio. A conversão de período segue a ideia do JobSpy v1.5.0, sem o runtime de lá.
 
 Uma vaga é avaliada uma vez por perfil, avaliador e hash de conteúdo. Mudou o texto que entra na decisão, o hash muda e a vaga volta para `evaluate --new`.
 
@@ -56,6 +64,22 @@ Meça, por fonte:
 6. Custo: avaliações pedidas ao modelo, que são as que passaram no filtro, contra o volume varrido.
 
 Troque uma rotina antiga só se as faltas ficarem em 5% ou menos do que ela shortlistou, se nenhuma fonte ficar caída por mais de dois dias, e se houver um sim explícito.
+
+## Repost
+
+```bash
+node ojobinho.mjs reposts --json
+```
+
+Agrupa, dentro da mesma fonte, `company_key` e o conjunto de palavras do título. Entra no grupo quando há URLs diferentes, vistas em pelo menos dois dias, com intervalo mínimo de 1 dia e janela de 90. `--window`, `--min-span` e `--retain-days` mudam essas contas. `--retain-days` não apaga linha nenhuma: só ignora `first_seen_at` mais antigo que isso. Fontes agregadoras (Remote OK, ITJobs, Gupy de busca, e as outras em `lib/careerops/origem.mjs`) não entram. O scan também recalcula as marcas. `status` e `digest` mostram a conta. `evaluate --new` devolve a vaga marcada por último, sem a tirar da fila.
+
+Se o mesmo `cluster_id` tiver a cópia do quadro do empregador (Greenhouse, Lever, Ashby, Oracle HCM, Workable ou sitemap) e a cópia de um agregador, `evaluate --new` e o `digest` devolvem só a do empregador. A do agregador continua no banco. `employer_url` guarda a URL do quadro quando ela já veio na vaga ou quando a cópia do empregador está no mesmo cluster. A ideia segue o career-ops (MIT, `02c293d` e `703b2df`), sem sonda de rede.
+
+A regra segue o detetor do career-ops (MIT, `detect-reposts.mjs`). O código é deste repositório.
+
+## Fecho
+
+`closes_at` guarda o dia ou o instante em que o anúncio deixa de aceitar candidatura, quando a fonte manda esse campo (`validThrough`, `PostingEndDate` e os nomes vizinhos). `evaluate --new` e `digest` não devolvem vaga cujo fecho já passou. No dia civil, sem hora, a vaga continua na fila até o dia seguinte em UTC. A ideia vem do career-ops (MIT, `6360bbb` e `8f59e4a`).
 
 ## O que não é varrido
 

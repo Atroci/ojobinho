@@ -7,7 +7,7 @@ export const IDS_ADAPTADORES = [
   "net-empregos", "99freelas", "upwork", "workana", "fiverr", "contra",
   "freelanceradar", "peopleperhour", "wellfound", "computrabajo",
   "linkedin-email", "freelancer", "ats-dataset", "jobgether", "wordpress-jobs", "fourdayweek",
-  "oracle-hcm",
+  "oracle-hcm", "itjobs", "workable", "sitemap",
   "careerops-bridge", "manual",
 ];
 
@@ -84,13 +84,15 @@ export async function executarFonte(fonte, adapter, capacidade, ctx) {
         errors.push(erro.message);
       }
     }
+    const incompleto = Boolean(resultado?.partial) || Boolean(resultado?.truncated);
     return {
       ok: true,
       skipped: null,
       rows: listings.length,
       listings,
       errors,
-      complete: errors.length === 0,
+      complete: errors.length === 0 && !incompleto,
+      partial: incompleto || errors.length > 0,
       ms: Date.now() - inicio,
       error: null,
     };
