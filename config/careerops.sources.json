@@ -85,6 +85,28 @@
           { "host": "fa-euqw-saasfaprod1.fa.ocs.oraclecloud.com", "siteNumber": "CX_2001", "company": "INWIT" }
         ]
       }
+    },
+    {
+      "id": "workable",
+      "adapter": "workable",
+      "enabled": true,
+      "profile": ["emprego"],
+      "params": {
+        "accounts": [
+          { "slug": "critical-manufacturing", "company": "Critical Manufacturing", "enabled": true }
+        ]
+      }
+    },
+    {
+      "id": "sitemap-exemplo",
+      "adapter": "sitemap",
+      "enabled": false,
+      "profile": ["emprego"],
+      "params": {
+        "company": "Exemplo",
+        "sitemap_url": "https://carreiras.exemplo.test/sitemap.xml",
+        "job_path": "^/jobs/(?<slug>[a-z0-9-]+)/?$"
+      }
     }
   ]
 }

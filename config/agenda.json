@@ -38,6 +38,8 @@
     "ashby-doctolib": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
     "ashby-qonto": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
     "ashby-pennylane": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
-    "oracle-hcm-eu": { "min_interval_minutes": 720, "max_runs_per_day": 2 }
+    "oracle-hcm-eu": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "workable": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "sitemap-exemplo": { "min_interval_minutes": 720, "max_runs_per_day": 2 }
   }
 }

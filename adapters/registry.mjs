@@ -7,7 +7,7 @@ export const IDS_ADAPTADORES = [
   "net-empregos", "99freelas", "upwork", "workana", "fiverr", "contra",
   "freelanceradar", "peopleperhour", "wellfound", "computrabajo",
   "linkedin-email", "freelancer", "ats-dataset", "jobgether", "wordpress-jobs", "fourdayweek",
-  "oracle-hcm", "itjobs",
+  "oracle-hcm", "itjobs", "workable", "sitemap",
   "careerops-bridge", "manual",
 ];
 

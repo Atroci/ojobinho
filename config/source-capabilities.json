@@ -471,6 +471,30 @@
       "method": "public-rss",
       "hosts": ["feeds.itjobs.pt"],
       "notes": "RSS público https://feeds.itjobs.pt/feed/emprego?limit=5000, sem chave. Um pedido por corrida. O texto é o resumo do feed, não o anúncio completo. Mapa de campos a partir do career-ops (MIT, 1ded83f); o coletor é deste repositório."
+    },
+    "workable": {
+      "profile": ["emprego"],
+      "discovery": "yes",
+      "project_detail": "partial",
+      "client_info": "no",
+      "notifications": "no",
+      "application_actions": "no",
+      "access_policy": "approved",
+      "method": "public-json",
+      "hosts": ["apply.workable.com"],
+      "notes": "Widget público de cada conta em params.accounts. O XML global www.workable.com/boards/workable.xml não é pedido. Ideia do career-ops (MIT, 02e76070) e do ats-scrapers v0.4.0 (MIT); o coletor é local."
+    },
+    "sitemap": {
+      "profile": ["emprego"],
+      "discovery": "yes",
+      "project_detail": "no",
+      "client_info": "no",
+      "notifications": "no",
+      "application_actions": "no",
+      "access_policy": "approved",
+      "method": "public-xml",
+      "hosts": [],
+      "notes": "Sitemap https nomeado na configuração, um empregador por fonte. Não baixa a página da vaga. Recusa IP, localhost e o XML global da Workable. Ideia do career-ops (MIT, 7af08dc) e do ats-scrapers v0.4.0 (MIT)."
     }
   }
 }

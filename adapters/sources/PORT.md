@@ -8,4 +8,6 @@ Wellfound e Computrabajo ficam desligados. Wellfound passou na auditoria de 2026
 
 O ITJobs entra pelo RSS público `https://feeds.itjobs.pt/feed/emprego?limit=5000`, sem chave. O mapa de campos segue o career-ops (MIT, commit `1ded83f`); o coletor foi reescrito aqui.
 
+Workable lê o widget público de cada conta em `params.accounts` (`apply.workable.com`). O XML global `https://www.workable.com/boards/workable.xml` não é pedido. Sitemap lê só o URL https nomeado na configuração, no mesmo host, sem baixar a página da vaga. As duas ideias vêm do career-ops (MIT, `02e76070` e `7af08dc`) e do ats-scrapers v0.4.0 (MIT). O código é deste repositório.
+
 Feeds extras e fontes novas desta leva não vêm do career-ops: RSS de marketing do We Work Remotely, busca do Himalayas, categoria `digital-marketing` do Get on Board, API do Freelancer.com, snapshot Parquet do ats-scrapers, API do Jobgether, RSS de jobs.wordpress.net, API do 4dayweek.io e o JSON público do Oracle Recruiting Cloud (`oracle-hcm`). A Oracle trata esses endpoints como uso interno; o adaptador fica allowlisted, lento e só em JSON. Alertas do LinkedIn entram só por arquivo local.
