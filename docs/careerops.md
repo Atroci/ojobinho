@@ -57,6 +57,16 @@ Meça, por fonte:
 
 Troque uma rotina antiga só se as faltas ficarem em 5% ou menos do que ela shortlistou, se nenhuma fonte ficar caída por mais de dois dias, e se houver um sim explícito.
 
+## Repost
+
+```bash
+node ojobinho.mjs reposts --json
+```
+
+Agrupa, dentro da mesma fonte, `company_key` e o conjunto de palavras do título. Entra no grupo quando há URLs diferentes, vistas em pelo menos dois dias, com intervalo mínimo de 1 dia e janela de 90. `--window`, `--min-span` e `--retain-days` mudam essas contas. `--retain-days` não apaga linha nenhuma: só ignora `first_seen_at` mais antigo que isso. Fontes agregadoras (Remote OK, ITJobs, Gupy de busca, e as outras em `lib/careerops/origem.mjs`) não entram. O scan também recalcula as marcas. `status` e `digest` mostram a conta. `evaluate --new` devolve a vaga marcada por último, sem a tirar da fila.
+
+A regra segue o detetor do career-ops (MIT, `detect-reposts.mjs`). O código é deste repositório.
+
 ## O que não é varrido
 
 Upwork chega por `ingest --source upwork --file ...`, a partir do conector oficial. Workana e Freelanceradar chegam pelo mesmo comando, a partir de alerta de e-mail. Fiverr, Contra e PeoplePerHour são stubs. Wellfound e Computrabajo ficam desligados. A ponte opcional para um checkout do career-ops também fica desligada.

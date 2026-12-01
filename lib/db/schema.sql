@@ -70,6 +70,8 @@ CREATE TABLE IF NOT EXISTS listings (
   proposals INTEGER,
   raw_json TEXT,
   description TEXT NOT NULL DEFAULT '',
+  repost_count INTEGER NOT NULL DEFAULT 0,
+  ghost_suspect INTEGER NOT NULL DEFAULT 0,
   UNIQUE (source, native_id)
 );
 
