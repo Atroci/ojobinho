@@ -189,7 +189,8 @@ test("teto de páginas e erro de um tenant não cancelam o outro", async () => {
       return jsonResposta(umaVaga);
     },
   });
-  assert.equal(urls.length, 2);
+  assert.equal(urls.length, 3);
+  assert.equal(urls.filter((url) => url.includes("estm.")).length, 2);
   assert.equal(isolado.listings.length, 1);
   assert.equal(isolado.listings[0].Id, "2001");
   assert.match(isolado.errors.join("\n"), /UNDP: Fonte respondeu HTTP 503\./);

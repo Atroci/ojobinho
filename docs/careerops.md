@@ -18,7 +18,9 @@ O processo termina sozinho. A saída é um único objeto:
 - `errors`: quantas fontes devolveram erro
 - `sources[]`: `id`, `ok`, `rows`, `new`, `changed`, `error`, `skipped`
 
-`skipped` pode ser `not-due`, `rate-limit` ou `policy`. Isso não é falha. Código 0 se alguma fonte correu ou se nenhuma estava no prazo. Código 2 se todas as tentativas falharam. Código 3 se outra execução segura a trava `data/careerops.lock`.
+`skipped` pode ser `not-due`, `rate-limit` ou `policy`. Isso não é falha. Cada fonte também traz `status`: `ok`, `fail`, `partial` ou `skipped`. `partial` quer dizer que o quadro devolveu páginas a menos. Código 0 se alguma fonte correu ou se nenhuma estava no prazo. Código 2 se todas as tentativas falharam. Código 3 se outra execução segura a trava `data/careerops.lock`.
+
+Um timeout, um HTTP 5xx ou um 429 é tentado outra vez, uma só, com pausa. No 429 a pausa usa `Retry-After` até 30 segundos, senão 2 segundos. A ideia segue o career-ops (MIT, `bf5d0fc` e `7b0d9b1`).
 
 Sem `--json`, a última linha é `CAREEROPS_SUMMARY` mais o mesmo objeto.
 

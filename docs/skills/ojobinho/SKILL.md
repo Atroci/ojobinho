@@ -29,7 +29,7 @@ node ojobinho.mjs scan --due --json
 
 `scan --all --json` força todas as fontes ligadas e ainda respeita teto diário (Remotive 4, 99Freelas 2). O processo termina sozinho. Código 0 se alguma fonte correu ou se ninguém estava no prazo. Código 2 se todas as tentativas falharam. Código 3 se outra execução está com a trava.
 
-O objeto tem `new`, `changed`, `errors` e `sources[]` com `id`, `ok`, `new`, `changed`, `error`, `skipped`. `skipped: not-due` e `rate-limit` não são falha.
+O objeto tem `new`, `changed`, `errors` e `sources[]` com `id`, `ok`, `status`, `new`, `changed`, `error`, `skipped`. `status: partial` é quadro lido pela metade. `skipped: not-due` e `rate-limit` não são falha.
 
 Se `errors` for maior que zero, diga no chat qual fonte falhou, em uma frase. Não cole o corpo das vagas.
 

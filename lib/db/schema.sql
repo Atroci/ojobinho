@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS run_sources (
   error TEXT,
   skipped TEXT,
   suspect INTEGER NOT NULL DEFAULT 0,
+  status TEXT,
   PRIMARY KEY (run_id, source_id)
 );
 
