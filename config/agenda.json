@@ -23,6 +23,27 @@
     "carga-de-trabalhos": { "min_interval_minutes": 360 },
     "realworkfromanywhere": { "min_interval_minutes": 360 },
     "a16z-speedrun": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
-    "joonow": { "min_interval_minutes": 720 }
+    "joonow": { "min_interval_minutes": 720 },
+    "oracle-hcm": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "itjobs": { "min_interval_minutes": 720 },
+    "greenhouse-feedzai": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "greenhouse-blip": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "greenhouse-cabify": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "greenhouse-wallapop": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "greenhouse-typeform": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "greenhouse-n26": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "greenhouse-mirakl": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "greenhouse-trustpilot": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "lever-farfetch": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "lever-jobandtalent": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "lever-blablacar": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "lever-olx": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "ashby-pleo": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "ashby-doctolib": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "ashby-qonto": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "ashby-pennylane": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "oracle-hcm-eu": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "workable": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "sitemap-exemplo": { "min_interval_minutes": 720, "max_runs_per_day": 2 }
   }
 }

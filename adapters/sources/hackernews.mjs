@@ -1,4 +1,5 @@
 import { buscarJson, pausa } from "../../lib/careerops/http.mjs";
+import { lerFecho } from "../../lib/careerops/fecho.mjs";
 import { httpsAbsoluto, limitar } from "../../lib/careerops/text.mjs";
 
 const HOSTS = ["hn.algolia.com"];
@@ -43,6 +44,7 @@ export function normalizarHn(comentario) {
       employment_type: "freelance",
       description: limitar(texto),
       posted_at: null,
+      closes_at: lerFecho(comentario),
       raw: { id: comentario.id, thread: "seeking-freelancer" },
     };
   }
@@ -56,6 +58,7 @@ export function normalizarHn(comentario) {
     remote: /remote|remoto/i.test(primeira),
     description: limitar(texto),
     posted_at: null,
+    closes_at: lerFecho(comentario),
     raw: { id: comentario.id },
   };
 }
@@ -94,7 +97,7 @@ export default {
     } catch (erro) {
       errors.push(erro.message);
     }
-    return { listings, errors };
+    return { listings, errors, partial: errors.length > 0 };
   },
   normalize: normalizarHn,
 };

@@ -1,4 +1,5 @@
 import { buscarJson, pausa } from "../../lib/careerops/http.mjs";
+import { lerFecho } from "../../lib/careerops/fecho.mjs";
 import { localCompativel } from "../../lib/careerops/geo.mjs";
 import { httpsNoHost, paraIso, tipoContrato } from "../../lib/careerops/text.mjs";
 
@@ -53,6 +54,7 @@ export function normalizarA16z(vaga) {
     pay_currency: vaga.comp_currency ? String(vaga.comp_currency).toUpperCase() : null,
     pay_period: periodo(vaga.comp_period),
     posted_at: paraIso(vaga.published_at),
+    closes_at: lerFecho(vaga),
     description: "",
     raw: {
       id,
@@ -98,7 +100,7 @@ export default {
         break;
       }
     }
-    return { listings, errors };
+    return { listings, errors, partial: errors.length > 0 };
   },
   normalize: normalizarA16z,
 };

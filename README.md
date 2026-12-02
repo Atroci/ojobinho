@@ -87,7 +87,11 @@ A coleta contínua grava em `data/ojobinho.db` (SQLite do Node, fora do Git). O 
 node ojobinho.mjs scan --due --json
 ```
 
-O intervalo de cada fonte está em `config/agenda.json`. `tune` recomenda acelerar ou desacelerar a partir do rendimento medido. O resumo do dia (`digest --today`) sai em markdown curto para o chat do Grok Bot. A medição de sete dias, antes de desligar qualquer rotina antiga, está em [CareerOps](docs/careerops.md). A skill que o bot instala está em [docs/skills/ojobinho/SKILL.md](docs/skills/ojobinho/SKILL.md).
+Um erro transitório (timeout, HTTP 5xx ou 429) é tentado outra vez, uma só. Quadro lido pela metade fica com `status: partial`. O intervalo de cada fonte está em `config/agenda.json`. `tune` recomenda acelerar ou desacelerar a partir do rendimento medido. O resumo do dia (`digest --today`) sai em markdown curto para o chat do Grok Bot. A medição de sete dias, antes de desligar qualquer rotina antiga, está em [CareerOps](docs/careerops.md). A skill que o bot instala está em [docs/skills/ojobinho/SKILL.md](docs/skills/ojobinho/SKILL.md).
+
+Workable entra só pelas contas nomeadas em `params.accounts` (hoje Critical Manufacturing). O XML global da Workable não é lido. Sitemap fica desligado até haver um URL https de uma empresa. Quadros públicos de empresas em Portugal e na Europa (Greenhouse, Lever e Ashby) entram um a um em `config/careerops.sources.json`. Cada um tem `enabled` e intervalo de 720 minutos. `oracle-hcm-eu` traz mais cinco tenants Oracle e fica desligado: ponha `enabled` em true para varrer. A fonte `itjobs` lê o RSS público de feeds.itjobs.pt, sem chave, no máximo de 12 em 12 horas. A fonte `oracle-hcm` lê só o JSON público de carreiras Oracle Recruiting Cloud, em hosts `*.oraclecloud.com` já allowlisted (UNDP, UN Women, Nokia e DNV). A Oracle documenta esses endpoints como uso interno, então a coleta é lenta: no máximo duas vezes por dia, sem login e sem abrir formulário.
+
+Vaga com `closes_at` vencido sai de `evaluate --new` e do `digest`. `reposts` marca anúncio republicado (`ghost_suspect`) na mesma fonte, empresa e conjunto de palavras do título, com URLs diferentes e pelo menos dois dias dentro de 90. Quadros agregadores ficam de fora. `evaluate --new` deixa essas vagas por último. `--retain-days` só limita a leitura; não apaga o banco. A ideia vem do career-ops (MIT); o runtime não é o de lá.
 
 Nada disso envia candidatura. Upwork, Workana e Freelanceradar não são raspados.
 

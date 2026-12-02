@@ -1,8 +1,17 @@
 import { buscarTexto } from "../../lib/careerops/http.mjs";
+import { lerFecho } from "../../lib/careerops/fecho.mjs";
 import { httpsNoHost, limitar, paraIso, tagTexto, tipoContrato } from "../../lib/careerops/text.mjs";
 
 const HOSTS = ["cargadetrabalhos.pt"];
 const FEED = "https://cargadetrabalhos.pt/ofertas/feed/";
+
+function fechoDoItem(bloco) {
+  for (const tag of ["job:expires", "expires", "validThrough", "expiry"]) {
+    const valor = tagTexto(bloco, tag);
+    if (valor) return valor;
+  }
+  return "";
+}
 
 export function itensCarga(xml) {
   const blocos = String(xml).match(/<item\b[^>]*>[\s\S]*?<\/item>/gi) ?? [];
@@ -15,6 +24,7 @@ export function itensCarga(xml) {
     location: tagTexto(bloco, "job:address"),
     type: tagTexto(bloco, "job:type"),
     category: tagTexto(bloco, "job:category"),
+    validThrough: fechoDoItem(bloco),
   }));
 }
 
@@ -35,6 +45,7 @@ export function normalizarCarga(item) {
     employment_type: tipoContrato(tipo),
     description: limitar(item.description),
     posted_at: paraIso(item.pubDate),
+    closes_at: lerFecho(item),
     raw: {
       company: item.company ?? "",
       location,
@@ -46,11 +57,11 @@ export function normalizarCarga(item) {
 
 export default {
   id: "carga-de-trabalhos",
-  profile: ["emprego"],
+  profile: ["emprego", "freelance"],
   hosts: HOSTS,
   async fetch(_params, ctx) {
     const xml = await buscarTexto(FEED, HOSTS, { ...ctx, accept: "application/rss+xml, application/xml, text/xml" });
-    return { listings: itensCarga(xml), errors: [] };
+    return { listings: itensCarga(xml), errors: [], partial: false };
   },
   normalize: normalizarCarga,
 };

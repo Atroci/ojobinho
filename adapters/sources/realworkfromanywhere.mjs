@@ -1,4 +1,5 @@
 import { buscarTexto, pausa } from "../../lib/careerops/http.mjs";
+import { lerFecho } from "../../lib/careerops/fecho.mjs";
 import { localCompativel } from "../../lib/careerops/geo.mjs";
 import { httpsNoHost, limitar, paraIso, tagTexto } from "../../lib/careerops/text.mjs";
 
@@ -52,6 +53,7 @@ export function itensRwfa(xml) {
       description: tagTexto(bloco, "description"),
       author: tagTexto(bloco, "author"),
       location: locais.join(", "),
+      validThrough: tagTexto(bloco, "validThrough") || tagTexto(bloco, "expires"),
     };
   });
 }
@@ -89,6 +91,7 @@ export function normalizarRwfa(item) {
     remote: !location || /remote|remoto|anywhere|worldwide|world|global|europe|europa/i.test(`${location} ${title}`),
     description: limitar(item.description),
     posted_at: paraIso(item.pubDate),
+    closes_at: lerFecho(item),
     raw: { location, author },
   };
 }
@@ -117,7 +120,7 @@ export default {
         errors.push(erro.message);
       }
     }
-    return { listings, errors };
+    return { listings, errors, partial: errors.length > 0 };
   },
   normalize: normalizarRwfa,
 };

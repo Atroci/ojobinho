@@ -29,7 +29,7 @@ node ojobinho.mjs scan --due --json
 
 `scan --all --json` força todas as fontes ligadas e ainda respeita teto diário (Remotive 4, 99Freelas 2). O processo termina sozinho. Código 0 se alguma fonte correu ou se ninguém estava no prazo. Código 2 se todas as tentativas falharam. Código 3 se outra execução está com a trava.
 
-O objeto tem `new`, `changed`, `errors` e `sources[]` com `id`, `ok`, `new`, `changed`, `error`, `skipped`. `skipped: not-due` e `rate-limit` não são falha.
+O objeto tem `new`, `changed`, `errors` e `sources[]` com `id`, `ok`, `status`, `new`, `changed`, `error`, `skipped`. `status: partial` é quadro lido pela metade. `skipped: not-due` e `rate-limit` não são falha.
 
 Se `errors` for maior que zero, diga no chat qual fonte falhou, em uma frase. Não cole o corpo das vagas.
 
@@ -92,3 +92,15 @@ node ojobinho.mjs prepare --id ID --profile freelance --json
 ```
 
 Isso cria rascunho local. `submitted` vem `false`. Nunca envie.
+
+## Repost
+
+`evaluate --new` já ordena `ghost_suspect` por último. Não descarte essas linhas: são as mesmas vagas, só menos urgentes. A conta também sai em `status` e no `digest`. Para recalcular:
+
+```bash
+node ojobinho.mjs reposts --json
+```
+
+`--retain-days N` não apaga vaga.
+
+Vaga com `closes_at` já passado não volta em `evaluate --new` nem no `digest`. Não peça modelo para ela.

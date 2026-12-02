@@ -36,9 +36,81 @@
     { "id": "jobgether", "adapter": "jobgether", "enabled": true, "profile": ["freelance"], "params": { "contract_types": ["freelance"], "locations": ["portugal", "europe", "anywhere"], "limit": 25, "max_pages": 1 } },
     { "id": "wordpress-jobs", "adapter": "wordpress-jobs", "enabled": true, "profile": ["emprego", "freelance"], "params": {} },
     { "id": "fourdayweek", "adapter": "fourdayweek", "enabled": true, "profile": ["emprego", "freelance"], "params": { "limit": 25, "max_pages": 1 } },
-    { "id": "carga-de-trabalhos", "adapter": "carga-de-trabalhos", "enabled": true, "profile": ["emprego"], "params": {} },
+    { "id": "carga-de-trabalhos", "adapter": "carga-de-trabalhos", "enabled": true, "profile": ["emprego", "freelance"], "params": {} },
     { "id": "realworkfromanywhere", "adapter": "realworkfromanywhere", "enabled": true, "profile": ["emprego", "freelance"], "params": { "extra_feeds": ["https://www.realworkfromanywhere.com/remote-sales-and-marketing-jobs/rss.xml"] } },
     { "id": "a16z-speedrun", "adapter": "a16z-speedrun", "enabled": true, "profile": ["emprego", "freelance"], "params": { "source": "ojobinho", "page_size": 50, "max_pages": 1 } },
-    { "id": "joonow", "adapter": "joonow", "enabled": true, "profile": ["emprego"], "params": { "country": "BR", "limit": 50, "max_pages": 1 } }
+    { "id": "joonow", "adapter": "joonow", "enabled": true, "profile": ["emprego"], "params": { "country": "BR", "limit": 50, "max_pages": 1 } },
+    {
+      "id": "oracle-hcm",
+      "adapter": "oracle-hcm",
+      "enabled": true,
+      "profile": ["emprego"],
+      "params": {
+        "limit": 25,
+        "max_pages": 20,
+        "tenants": [
+          { "host": "estm.fa.em2.oraclecloud.com", "siteNumber": "CX_1", "company": "UNDP" },
+          { "host": "estm.fa.em2.oraclecloud.com", "siteNumber": "CX_1001", "company": "UN Women" },
+          { "host": "fa-evmr-saasfaprod1.fa.ocs.oraclecloud.com", "siteNumber": "CX_1", "company": "Nokia", "locations": ["Portugal", "Remote"] },
+          { "host": "ecyq.fa.em2.oraclecloud.com", "siteNumber": "CX_1", "company": "DNV" }
+        ]
+      }
+    },
+    { "id": "itjobs", "adapter": "itjobs", "enabled": true, "profile": ["emprego"], "params": {} },
+    { "id": "greenhouse-feedzai", "adapter": "greenhouse", "enabled": true, "profile": ["emprego"], "params": { "board": "feedzai", "company": "Feedzai" } },
+    { "id": "greenhouse-blip", "adapter": "greenhouse", "enabled": true, "profile": ["emprego"], "params": { "board": "blip", "company": "Blip" } },
+    { "id": "greenhouse-cabify", "adapter": "greenhouse", "enabled": true, "profile": ["emprego"], "params": { "board": "cabify", "company": "Cabify" } },
+    { "id": "greenhouse-wallapop", "adapter": "greenhouse", "enabled": true, "profile": ["emprego"], "params": { "board": "wallapop", "company": "Wallapop" } },
+    { "id": "greenhouse-typeform", "adapter": "greenhouse", "enabled": true, "profile": ["emprego"], "params": { "board": "typeform", "company": "Typeform" } },
+    { "id": "greenhouse-n26", "adapter": "greenhouse", "enabled": true, "profile": ["emprego"], "params": { "board": "n26", "company": "N26" } },
+    { "id": "greenhouse-mirakl", "adapter": "greenhouse", "enabled": true, "profile": ["emprego"], "params": { "board": "mirakl", "company": "Mirakl" } },
+    { "id": "greenhouse-trustpilot", "adapter": "greenhouse", "enabled": true, "profile": ["emprego"], "params": { "board": "trustpilot", "company": "Trustpilot" } },
+    { "id": "lever-farfetch", "adapter": "lever", "enabled": true, "profile": ["emprego"], "params": { "site": "farfetch", "company": "Farfetch" } },
+    { "id": "lever-jobandtalent", "adapter": "lever", "enabled": true, "profile": ["emprego"], "params": { "site": "jobandtalent", "company": "Jobandtalent" } },
+    { "id": "lever-blablacar", "adapter": "lever", "enabled": true, "profile": ["emprego"], "params": { "site": "blablacar", "company": "BlaBlaCar" } },
+    { "id": "lever-olx", "adapter": "lever", "enabled": true, "profile": ["emprego"], "params": { "site": "olx", "company": "OLX", "instance": "eu" } },
+    { "id": "ashby-pleo", "adapter": "ashby", "enabled": true, "profile": ["emprego"], "params": { "board": "pleo", "company": "Pleo" } },
+    { "id": "ashby-doctolib", "adapter": "ashby", "enabled": true, "profile": ["emprego"], "params": { "board": "doctolib", "company": "Doctolib" } },
+    { "id": "ashby-qonto", "adapter": "ashby", "enabled": true, "profile": ["emprego"], "params": { "board": "qonto", "company": "Qonto" } },
+    { "id": "ashby-pennylane", "adapter": "ashby", "enabled": true, "profile": ["emprego"], "params": { "board": "pennylane", "company": "Pennylane" } },
+    {
+      "id": "oracle-hcm-eu",
+      "adapter": "oracle-hcm",
+      "enabled": false,
+      "profile": ["emprego"],
+      "params": {
+        "limit": 25,
+        "max_pages": 20,
+        "tenants": [
+          { "host": "emfg.fa.em4.oraclecloud.com", "siteNumber": "CX_4001", "company": "ArcelorMittal Poland" },
+          { "host": "iadugs.fa.ocs.oraclecloud.com", "siteNumber": "CX_1001", "company": "BTicino" },
+          { "host": "ehth.fa.em2.oraclecloud.com", "siteNumber": "CX_2001", "company": "Garrett Motion" },
+          { "host": "hdbs.fa.em2.oraclecloud.com", "siteNumber": "CX_1001", "company": "illycaffe" },
+          { "host": "fa-euqw-saasfaprod1.fa.ocs.oraclecloud.com", "siteNumber": "CX_2001", "company": "INWIT" }
+        ]
+      }
+    },
+    {
+      "id": "workable",
+      "adapter": "workable",
+      "enabled": true,
+      "profile": ["emprego"],
+      "params": {
+        "accounts": [
+          { "slug": "critical-manufacturing", "company": "Critical Manufacturing", "enabled": true }
+        ]
+      }
+    },
+    {
+      "id": "sitemap-exemplo",
+      "adapter": "sitemap",
+      "enabled": false,
+      "profile": ["emprego"],
+      "params": {
+        "company": "Exemplo",
+        "sitemap_url": "https://carreiras.exemplo.test/sitemap.xml",
+        "job_path": "^/jobs/(?<slug>[a-z0-9-]+)/?$"
+      }
+    }
   ]
 }

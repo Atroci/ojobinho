@@ -116,7 +116,13 @@ async function obterCorpo(
     if (response.redirected || (response.status >= 300 && response.status < 400)) {
       throw new Error("Redirecionamento não permitido.");
     }
-    if (!response.ok) throw new Error(`Fonte respondeu HTTP ${response.status}.`);
+    if (!response.ok) {
+      const erroHttp = new Error(`Fonte respondeu HTTP ${response.status}.`);
+      erroHttp.status = response.status;
+      const retryAfter = response.headers.get("retry-after");
+      if (retryAfter) erroHttp.retryAfter = retryAfter;
+      throw erroHttp;
+    }
 
     const contentType = response.headers.get("content-type")?.split(";", 1)[0].trim();
     if (!contentType || !tipoPermitido.test(contentType)) {

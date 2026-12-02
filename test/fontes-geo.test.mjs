@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import a16z, { manterA16z, normalizarA16z } from "../adapters/sources/a16z-speedrun.mjs";
-import carga, { normalizarCarga } from "../adapters/sources/carga-de-trabalhos.mjs";
+import carga, { itensCarga, normalizarCarga } from "../adapters/sources/carga-de-trabalhos.mjs";
 import hackernews, { ehSeekingFreelancer, normalizarHn } from "../adapters/sources/hackernews.mjs";
 import joonow, { normalizarJoonow } from "../adapters/sources/joonow.mjs";
 import { manterRwfa, normalizarRwfa, resolverFeedsRwfa } from "../adapters/sources/realworkfromanywhere.mjs";
@@ -96,7 +96,13 @@ test("Carga de Trabalhos lê o RSS público", async () => {
   assert.equal(vagas[1].company, "Ateliê Norte");
   assert.equal(vagas[1].remote, true);
   assert.equal(vagas[1].location, "Santa Maria da Feira");
+  assert.equal(resultado.partial, false);
+  assert.deepEqual(carga.profile, ["emprego", "freelance"]);
   assert.equal(normalizarCarga({ title: "Fora", link: "https://evil.example/ofertas/x", company: "Evil" }), null);
+  const gig = itensCarga(`<item><title>Freelance Designer</title><link>https://cargadetrabalhos.pt/ofertas/freelance-designer/</link><job:company>Oficina</job:company><job:type>Freelancer</job:type><job:expires>2026-12-31</job:expires></item>`);
+  const desenhador = normalizarCarga(gig[0]);
+  assert.equal(desenhador.employment_type, "freelance");
+  assert.equal(desenhador.closes_at, "2026-12-31");
 });
 
 test("Real Work From Anywhere soma a categoria e filtra pelo location", async () => {
@@ -143,6 +149,22 @@ test("Real Work From Anywhere soma a categoria e filtra pelo location", async ()
   assert.equal(vagas[2].company, "Oeste");
   assert.equal(normalizarRwfa({ title: "Ads", link: "https://www.realworkfromanywhere.com/jobs/x", location: "Canada", author: "Norte" }), null);
   assert.equal(normalizarRwfa({ title: "Sem campo", link: "https://www.realworkfromanywhere.com/jobs/sem-campo", author: "Oficina" }).remote, true);
+  assert.equal(resultado.partial, false);
+
+  let pedidos = 0;
+  const meio = await realworkfromanywhere.fetch({}, {
+    sleep: async () => {},
+    fetchImpl: async () => {
+      pedidos += 1;
+      if (pedidos === 1) {
+        return new Response("<rss><channel><item><title>SEO at Oficina</title><link>https://www.realworkfromanywhere.com/jobs/seo</link><validThrough>2026-12-31</validThrough></item></channel></rss>", { headers: { "content-type": "application/rss+xml" } });
+      }
+      return new Response("no", { status: 503, headers: { "content-type": "application/rss+xml" } });
+    },
+  });
+  assert.equal(meio.partial, true);
+  assert.equal(meio.listings.length, 1);
+  assert.equal(normalizarRwfa(meio.listings[0]).closes_at, "2026-12-31");
 });
 
 test("a16z Speedrun pede source=ojobinho e aplica o filtro", async () => {
@@ -159,6 +181,7 @@ test("a16z Speedrun pede source=ojobinho e aplica o filtro", async () => {
   assert.equal(pedido.origin + pedido.pathname, "https://speedrun-talent-network.com/api/v1/jobs");
   assert.equal(pedido.searchParams.get("source"), "ojobinho");
   assert.equal(pedido.searchParams.get("page"), "0");
+  assert.equal(resultado.partial, false);
   assert.equal(resultado.listings.length, 1);
   const vaga = normalizarA16z(resultado.listings[0]);
   assert.equal(vaga.title, "SEO de exemplo");
@@ -171,6 +194,7 @@ test("a16z Speedrun pede source=ojobinho e aplica o filtro", async () => {
   assert.equal(vaga.url.includes("utm_"), false);
   assert.equal(normalizarA16z(corpo.jobs[1]), null);
   assert.equal(normalizarA16z(corpo.jobs[2]), null);
+  assert.equal(normalizarA16z({ ...corpo.jobs[0], validThrough: "2026-12-31" }).closes_at, "2026-12-31");
 });
 
 test("JooNow manda a chave só no cabeçalho, guarda a atribuição e não corta anúncio aberto antigo", async () => {
@@ -198,6 +222,7 @@ test("JooNow manda a chave só no cabeçalho, guarda a atribuição e não corta
   assert.equal(new URL(hrefs[0]).searchParams.get("country"), "BR");
   assert.equal(new URL(hrefs[0]).searchParams.get("sort"), "date");
   assert.deepEqual(pausas, [7000]);
+  assert.equal(resultado.partial, false);
   const vaga = normalizarJoonow(resultado.listings[0]);
   assert.equal(vaga.url, "https://www.joonow.com/pt-br/vaga/analista-de-dados-de-exemplo-demo000001");
   assert.equal(vaga.company, "Oficina Exemplo");
@@ -213,6 +238,7 @@ test("JooNow manda a chave só no cabeçalho, guarda a atribuição e não corta
   assert.equal(vaga.raw.applyUrl, "https://www.joonow.com/go/demo000001");
   assert.equal(vaga.raw.url, vaga.url);
   assert.equal(normalizarJoonow(pagina.data[1]), null);
+  assert.equal(normalizarJoonow({ ...pagina.data[0], applicationDeadline: "2026-12-15" }).closes_at, "2026-12-15");
 
   let semChave = "presente";
   await joonow.fetch({ country: "BR", limit: 20, max_pages: 1 }, {
@@ -259,6 +285,7 @@ test("Hacker News lê SEEKING FREELANCER no topo da thread mensal", async () => 
   assert.equal(vagas[2].remote, true);
   assert.equal(vagas[2].raw.thread, "seeking-freelancer");
   assert.equal(vagas.some((vaga) => /aninhada|SEEKING WORK/i.test(vaga.title)), false);
+  assert.equal(resultado.partial, false);
 });
 
 test("agenda e política das fontes novas", async () => {
@@ -268,6 +295,7 @@ test("agenda e política das fontes novas", async () => {
   for (const id of ["carga-de-trabalhos", "realworkfromanywhere", "a16z-speedrun", "joonow"]) {
     const fonte = fontes.sources.find((item) => item.id === id);
     assert.equal(fonte.enabled, true, id);
+    assert.deepEqual(fonte.profile, caps.sources[id].profile, id);
     assert.equal(caps.sources[id].access_policy, "approved", id);
     assert.equal(caps.sources[id].discovery, "yes", id);
   }

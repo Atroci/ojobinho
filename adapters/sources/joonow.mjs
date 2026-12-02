@@ -1,4 +1,5 @@
 import { buscarJson, pausa } from "../../lib/careerops/http.mjs";
+import { lerFecho } from "../../lib/careerops/fecho.mjs";
 import { httpsNoHost, paraIso, tipoContrato } from "../../lib/careerops/text.mjs";
 
 const HOSTS = ["www.joonow.com"];
@@ -66,6 +67,7 @@ export function normalizarJoonow(vaga) {
     pay_currency: vaga.salary?.currency ? String(vaga.salary.currency).toUpperCase() : null,
     pay_period: periodo(vaga.salary?.period),
     posted_at: paraIso(vaga.postedAt),
+    closes_at: lerFecho(vaga),
     description: "",
     raw: {
       id,
@@ -123,7 +125,7 @@ export default {
         break;
       }
     }
-    return { listings, errors };
+    return { listings, errors, partial: errors.length > 0 };
   },
   normalize: normalizarJoonow,
 };
