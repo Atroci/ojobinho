@@ -1,18 +1,51 @@
 # Indeed pelo MCP oficial
 
-O Indeed não entra no `scan`. Não há raspagem de `indeed.com` nem de subdomínio de país (`br.indeed.com`, `pt.indeed.com` e os outros). A vaga só chega por um JSON local, escrito por um bot que já tem o conector oficial ligado, e lido por `ingest`.
+O Indeed não entra no `scan`. Não há raspagem de `indeed.com` nem de subdomínio de país (`br.indeed.com`, `pt.indeed.com` e os outros). Há dois jeitos de trazer anúncio, e os dois usam o mesmo JSON e o mesmo `ingest`:
 
-O `scan --due` não chama modelo e não fala com servidor MCP. Quem busca é outro processo, com a conta Indeed do operador.
+1. O cliente deste repositório. Qualquer pessoa que clona o projeto instala a dependência, entra com a própria conta Indeed e roda o fetch. Não depende de Grok nem de um conector hospedado.
+2. Um bot que já tenha o conector oficial. Ele grava o JSON e o `ingest` lê o arquivo. Serve quando o Indeed recusa o cliente do repositório.
+
+O `scan --due` não chama modelo e não fala com servidor MCP.
 
 ## Endpoint e acesso
 
 Servidor: `https://mcp.indeed.com/claude/mcp`
 
-A autenticação é OAuth, no login da conta Indeed, feita pelo bot que hospeda o conector. O escopo publicado é só leitura. Token, refresh token, segredo de cliente e senha não entram neste repositório, nem no JSON de ingestão, nem no log.
+Transporte: HTTP streamable, pelo SDK oficial `@modelcontextprotocol/sdk`.
 
-O Indeed documenta o servidor como beta e voltado ao conector do Claude. Um cliente MCP genérico pode ser recusado mesmo com a URL certa. Se a chamada voltar recusa, 401 ou 403, pare. Não troque por HTML, não abra o site e não contorne o login.
+A autenticação é OAuth 2.1: código de autorização, PKCE `S256`, registro dinâmico de cliente e refresh token. O servidor de autorização publicado em `https://secure.indeed.com` anuncia esses três pontos. O oJobinho pede só `job_seeker.jobs.search` e `offline_access`. Não pede leitura de currículo nem de dados de empresa.
 
-O mesmo servidor, na documentação do Indeed, também cita ferramentas de currículo e de dados de empresa. O oJobinho não as chama. Não grave currículo, e-mail da conta, telefone nem resposta de triagem no arquivo de ingestão. Use só `search_jobs` e, quando o resumo vier curto, `get_job_details`.
+O token fica em `data/indeed-mcp-auth.json`, modo `0600`, coberto pelo `.gitignore`. Não entra em arquivo versionado, em log, nem no JSON das vagas. Não há chave para colar no repositório.
+
+O Indeed documenta o servidor como beta e voltado ao conector do Claude. Um cliente aberto a partir daqui pode ser recusado mesmo com a URL certa. Se a chamada voltar 401 ou 403, o comando para e explica o caminho do JSON. Não troque por HTML, não abra o site e não contorne o login.
+
+O mesmo servidor, na documentação do Indeed, também cita ferramentas de currículo e de dados de empresa. O oJobinho não as chama. Não grave currículo, e-mail da conta, telefone nem resposta de triagem.
+
+## Caminho do repositório
+
+Depois de `npm install`:
+
+```bash
+node ojobinho.mjs indeed login
+node ojobinho.mjs indeed fetch --country Portugal --limit 4
+node ojobinho.mjs indeed fetch --dry-run --json
+```
+
+`login` sobe um callback em `127.0.0.1`, imprime a URL de autorização e tenta abri-la no navegador. A pessoa entra na conta Indeed. O código volta para o callback e vira token local.
+
+`fetch` lê `config/indeed-mcp.searches.json` e chama `search_jobs` uma busca por vez. `--country` filtra o rótulo (`Portugal`, `Brasil`, `Europe`, `Estonia`). `--limit` é o máximo de buscas dessa passagem. Sem esses filtros, a lista inteira roda, ainda em série. Em 401, 403 ou 429 a passagem para. O que já foi mapeado entra no banco, salvo no `--dry-run`, que só grava `data/input/indeed.json`.
+
+O país da busca vai no texto de `location`. O comando não envia um código de país separado. `emprego` pede tempo integral (`fulltime`) e `freelance` pede contrato (`contract`), ou o valor equivalente se a ferramenta publicar um enum.
+
+## Caminho do conector externo
+
+Um bot com o MCP já autorizado grava o mesmo JSON e roda:
+
+```bash
+node ojobinho.mjs ingest --source indeed --file data/input/indeed.json --json
+```
+
+Use este caminho quando o `fetch` disser que o cliente foi recusado. O formato é o da tabela abaixo. O arquivo continua fora do Git.
 
 ## O que cada ferramenta faz
 
@@ -22,7 +55,7 @@ O mesmo servidor, na documentação do Indeed, também cita ferramentas de curr�
 
 ## Buscas
 
-A lista versionada é `config/indeed-mcp.searches.json`. Cada item tem só `country`, `location`, `query` e `profile`. Não há dado pessoal. `country` é rótulo para a pessoa (`Portugal`, `Brasil`, `Europe`, `Estonia`). A chamada usa `location`, não `country`.
+A lista versionada é `config/indeed-mcp.searches.json`. Cada item tem só `country`, `location`, `query` e `profile`. Não há dado pessoal. `country` é rótulo (`Portugal`, `Brasil`, `Europe`, `Estonia`). A chamada usa `location`, não `country`. O `indeed fetch` já aplica as regras abaixo. Um conector externo deve fazer o mesmo.
 
 Para cada item:
 
@@ -35,7 +68,7 @@ Os alvos desta lista: Portugal em Lisboa, Porto e remoto; Brasil; Europa remota;
 
 ## Do resultado para o JSON
 
-O servidor não publica o esquema dos campos (uma chamada anônima responde 401). O bot traduz o que `search_jobs` e `get_job_details` devolverem para o formato abaixo. Não grave o objeto cru se os nomes forem outros. Não grave o currículo que por acaso venha na sessão.
+O servidor não publica o esquema dos campos (uma chamada anônima responde 401). O `fetch` traduz o que `search_jobs` devolve. Um conector externo pode completar a descrição com `get_job_details` e gravar o mesmo formato. Não grave o objeto cru se os nomes forem outros. Não grave o currículo que por acaso venha na sessão.
 
 O arquivo é `{ "listings": [ ... ] }` ou um array. Caminho local, fora do Git: `data/input/indeed.json`.
 
@@ -99,7 +132,9 @@ Exemplo sintético, o mesmo de `test/fixtures/indeed/ingest.json`. Os ids e o ho
 }
 ```
 
-## Comando
+## Ingest
+
+O `fetch` sem `--dry-run` grava `data/input/indeed.json` e chama este comando. Dá para rodá-lo sozinho, com um JSON escrito por outro conector:
 
 ```bash
 node ojobinho.mjs ingest --source indeed --file data/input/indeed.json --json
