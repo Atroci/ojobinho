@@ -79,9 +79,11 @@ node ojobinho.mjs tune --json
 
 ## Importar o que outro agente já viu
 
-Upwork entra por JSON do conector oficial. Indeed entra por JSON do MCP oficial: o bot chama `search_jobs`, grava o arquivo e não raspa `indeed.com`. A lista de buscas e o formato estão em `docs/indeed-mcp.md`. Workana e Freelanceradar entram por alerta de e-mail já recebido. 99Freelas público é varrido sem login. Net-Empregos continua nas mesmas páginas de pesquisa de sempre.
+Upwork entra por JSON do conector oficial. Indeed entra pelo cliente MCP do próprio repositório: `indeed login` guarda o OAuth em `data/indeed-mcp-auth.json` e `indeed fetch` chama `search_jobs`. Não raspe `indeed.com`. Se o Indeed recusar o cliente, outro conector pode gravar o mesmo JSON e o `ingest` lê o arquivo. A lista de buscas e o formato estão em `docs/indeed-mcp.md`. Workana e Freelanceradar entram por alerta de e-mail já recebido. 99Freelas público é varrido sem login. Net-Empregos continua nas mesmas páginas de pesquisa de sempre.
 
 ```bash
+node ojobinho.mjs indeed login
+node ojobinho.mjs indeed fetch --country Portugal --limit 4 --json
 node ojobinho.mjs ingest --source upwork --file data/input/upwork.json --json
 node ojobinho.mjs ingest --source indeed --file data/input/indeed.json --json
 ```
