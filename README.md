@@ -93,7 +93,7 @@ Workable entra só pelas contas nomeadas em `params.accounts` (hoje Critical Man
 
 Vaga com `closes_at` vencido sai de `evaluate --new` e do `digest`. `reposts` marca anúncio republicado (`ghost_suspect`) na mesma fonte, empresa e conjunto de palavras do título, com URLs diferentes e pelo menos dois dias dentro de 90. Quadros agregadores ficam de fora. `evaluate --new` deixa essas vagas por último. `--retain-days` só limita a leitura; não apaga o banco. A ideia vem do career-ops (MIT); o runtime não é o de lá.
 
-Nada disso envia candidatura. Upwork, Workana e Freelanceradar não são raspados.
+Nada disso envia candidatura. Upwork, Workana e Freelanceradar não são raspados. Indeed também não: só entra por ingestão do MCP oficial, descrita em [docs/indeed-mcp.md](docs/indeed-mcp.md).
 
 ## Lista pública de oportunidades
 

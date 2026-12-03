@@ -4,7 +4,7 @@ export const IDS_ADAPTADORES = [
   "remoteok", "remotive", "himalayas", "jobicy", "workingnomads", "weworkremotely",
   "nodesk", "jobspresso", "getonbrd", "landingjobs", "arbeitnow", "manfred",
   "gupy", "greenhouse", "lever", "ashby", "hackernews", "startup-jobs", "remote-com",
-  "net-empregos", "99freelas", "upwork", "workana", "fiverr", "contra",
+  "net-empregos", "99freelas", "upwork", "indeed", "workana", "fiverr", "contra",
   "freelanceradar", "peopleperhour", "wellfound", "computrabajo",
   "linkedin-email", "freelancer", "ats-dataset", "jobgether", "wordpress-jobs", "fourdayweek",
   "oracle-hcm", "itjobs", "workable", "sitemap",

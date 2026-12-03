@@ -4,7 +4,7 @@ O mapeamento de cada feed público (URL, campos e trava de host) foi reescrito n
 
 Fontes com coleta nesta versão: remoteok, remotive, himalayas, jobicy, workingnomads, weworkremotely, nodesk, jobspresso, getonbrd, landingjobs, arbeitnow, manfred, gupy (busca pública), greenhouse, lever, ashby, hackernews, startup-jobs, remote-com, net-empregos, 99freelas, oracle-hcm e itjobs.
 
-Wellfound e Computrabajo ficam desligados. Wellfound passou na auditoria de 2026-11-23, mas o site depende de Cloudflare. Computrabajo MX/AR responderam com teto de rastreio; o host BR falhou. Upwork, Workana, Freelanceradar, Fiverr, Contra e PeoplePerHour não são raspados.
+Wellfound e Computrabajo ficam desligados. Wellfound passou na auditoria de 2026-11-23, mas o site depende de Cloudflare. Computrabajo MX/AR responderam com teto de rastreio; o host BR falhou. Upwork, Workana, Freelanceradar, Fiverr, Contra e PeoplePerHour não são raspados. Indeed também não: a fonte só aceita JSON do MCP oficial, via `ingest`.
 
 O ITJobs entra pelo RSS público `https://feeds.itjobs.pt/feed/emprego?limit=5000`, sem chave. O mapa de campos segue o career-ops (MIT, commit `1ded83f`); o coletor foi reescrito aqui.
 

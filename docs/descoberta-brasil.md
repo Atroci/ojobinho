@@ -127,7 +127,7 @@ Prioridade operacional:
 4. Busca pública: gera candidatos para revisão; não transforma snippet em fato confirmado.
 5. Portal autenticado e rede social: handoff humano, sem coleta automatizada neste projeto.
 
-Catho, InfoJobs, Trampos, Vagas.com.br, LinkedIn e Indeed já têm handoff de busca, mas ainda não entram no coletor contínuo público. Adicione uma fonte somente depois de validar termos, robots.txt, estabilidade do formato, limite de requisições e um teste offline do parser.
+Catho, InfoJobs, Trampos, Vagas.com.br e LinkedIn já têm handoff de busca, mas ainda não entram no coletor contínuo público. Indeed também fica fora do `scan`: outro bot, com o MCP oficial, grava um JSON e `ingest` lê o arquivo (`docs/indeed-mcp.md`). Não há raspagem de `indeed.com`. Adicione uma fonte somente depois de validar termos, robots.txt, estabilidade do formato, limite de requisições e um teste offline do parser.
 
 ## Planilha e Hermes
 
