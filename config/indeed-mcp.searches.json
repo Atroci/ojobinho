@@ -1,0 +1,434 @@
+[
+  {
+    "country": "Portugal",
+    "location": "Lisboa, Portugal",
+    "query": "SEO",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Lisboa, Portugal",
+    "query": "SEO",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Lisboa, Portugal",
+    "query": "paid media google ads",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Lisboa, Portugal",
+    "query": "paid media google ads",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Lisboa, Portugal",
+    "query": "web development",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Lisboa, Portugal",
+    "query": "web development",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Lisboa, Portugal",
+    "query": "wordpress",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Lisboa, Portugal",
+    "query": "wordpress",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Lisboa, Portugal",
+    "query": "AI engineer",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Lisboa, Portugal",
+    "query": "AI engineer",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Lisboa, Portugal",
+    "query": "hospitality hotel restaurant marketing",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Lisboa, Portugal",
+    "query": "hospitality hotel restaurant marketing",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Porto, Portugal",
+    "query": "SEO",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Porto, Portugal",
+    "query": "SEO",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Porto, Portugal",
+    "query": "paid media google ads",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Porto, Portugal",
+    "query": "paid media google ads",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Porto, Portugal",
+    "query": "web development",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Porto, Portugal",
+    "query": "web development",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Porto, Portugal",
+    "query": "wordpress",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Porto, Portugal",
+    "query": "wordpress",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Porto, Portugal",
+    "query": "AI engineer",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Porto, Portugal",
+    "query": "AI engineer",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Porto, Portugal",
+    "query": "hospitality hotel restaurant marketing",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Porto, Portugal",
+    "query": "hospitality hotel restaurant marketing",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Remote, Portugal",
+    "query": "SEO",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Remote, Portugal",
+    "query": "SEO",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Remote, Portugal",
+    "query": "paid media google ads",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Remote, Portugal",
+    "query": "paid media google ads",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Remote, Portugal",
+    "query": "web development",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Remote, Portugal",
+    "query": "web development",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Remote, Portugal",
+    "query": "wordpress",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Remote, Portugal",
+    "query": "wordpress",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Remote, Portugal",
+    "query": "AI engineer",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Remote, Portugal",
+    "query": "AI engineer",
+    "profile": "freelance"
+  },
+  {
+    "country": "Portugal",
+    "location": "Remote, Portugal",
+    "query": "hospitality hotel restaurant marketing",
+    "profile": "emprego"
+  },
+  {
+    "country": "Portugal",
+    "location": "Remote, Portugal",
+    "query": "hospitality hotel restaurant marketing",
+    "profile": "freelance"
+  },
+  {
+    "country": "Brasil",
+    "location": "Brasil",
+    "query": "SEO",
+    "profile": "emprego"
+  },
+  {
+    "country": "Brasil",
+    "location": "Brasil",
+    "query": "SEO",
+    "profile": "freelance"
+  },
+  {
+    "country": "Brasil",
+    "location": "Brasil",
+    "query": "paid media google ads",
+    "profile": "emprego"
+  },
+  {
+    "country": "Brasil",
+    "location": "Brasil",
+    "query": "paid media google ads",
+    "profile": "freelance"
+  },
+  {
+    "country": "Brasil",
+    "location": "Brasil",
+    "query": "web development",
+    "profile": "emprego"
+  },
+  {
+    "country": "Brasil",
+    "location": "Brasil",
+    "query": "web development",
+    "profile": "freelance"
+  },
+  {
+    "country": "Brasil",
+    "location": "Brasil",
+    "query": "wordpress",
+    "profile": "emprego"
+  },
+  {
+    "country": "Brasil",
+    "location": "Brasil",
+    "query": "wordpress",
+    "profile": "freelance"
+  },
+  {
+    "country": "Brasil",
+    "location": "Brasil",
+    "query": "AI engineer",
+    "profile": "emprego"
+  },
+  {
+    "country": "Brasil",
+    "location": "Brasil",
+    "query": "AI engineer",
+    "profile": "freelance"
+  },
+  {
+    "country": "Brasil",
+    "location": "Brasil",
+    "query": "hospitality hotel restaurant marketing",
+    "profile": "emprego"
+  },
+  {
+    "country": "Brasil",
+    "location": "Brasil",
+    "query": "hospitality hotel restaurant marketing",
+    "profile": "freelance"
+  },
+  {
+    "country": "Europe",
+    "location": "Remote, Europe",
+    "query": "SEO",
+    "profile": "emprego"
+  },
+  {
+    "country": "Europe",
+    "location": "Remote, Europe",
+    "query": "SEO",
+    "profile": "freelance"
+  },
+  {
+    "country": "Europe",
+    "location": "Remote, Europe",
+    "query": "paid media google ads",
+    "profile": "emprego"
+  },
+  {
+    "country": "Europe",
+    "location": "Remote, Europe",
+    "query": "paid media google ads",
+    "profile": "freelance"
+  },
+  {
+    "country": "Europe",
+    "location": "Remote, Europe",
+    "query": "web development",
+    "profile": "emprego"
+  },
+  {
+    "country": "Europe",
+    "location": "Remote, Europe",
+    "query": "web development",
+    "profile": "freelance"
+  },
+  {
+    "country": "Europe",
+    "location": "Remote, Europe",
+    "query": "wordpress",
+    "profile": "emprego"
+  },
+  {
+    "country": "Europe",
+    "location": "Remote, Europe",
+    "query": "wordpress",
+    "profile": "freelance"
+  },
+  {
+    "country": "Europe",
+    "location": "Remote, Europe",
+    "query": "AI engineer",
+    "profile": "emprego"
+  },
+  {
+    "country": "Europe",
+    "location": "Remote, Europe",
+    "query": "AI engineer",
+    "profile": "freelance"
+  },
+  {
+    "country": "Europe",
+    "location": "Remote, Europe",
+    "query": "hospitality hotel restaurant marketing",
+    "profile": "emprego"
+  },
+  {
+    "country": "Europe",
+    "location": "Remote, Europe",
+    "query": "hospitality hotel restaurant marketing",
+    "profile": "freelance"
+  },
+  {
+    "country": "Estonia",
+    "location": "Estonia",
+    "query": "SEO",
+    "profile": "emprego"
+  },
+  {
+    "country": "Estonia",
+    "location": "Estonia",
+    "query": "SEO",
+    "profile": "freelance"
+  },
+  {
+    "country": "Estonia",
+    "location": "Estonia",
+    "query": "paid media google ads",
+    "profile": "emprego"
+  },
+  {
+    "country": "Estonia",
+    "location": "Estonia",
+    "query": "paid media google ads",
+    "profile": "freelance"
+  },
+  {
+    "country": "Estonia",
+    "location": "Estonia",
+    "query": "web development",
+    "profile": "emprego"
+  },
+  {
+    "country": "Estonia",
+    "location": "Estonia",
+    "query": "web development",
+    "profile": "freelance"
+  },
+  {
+    "country": "Estonia",
+    "location": "Estonia",
+    "query": "wordpress",
+    "profile": "emprego"
+  },
+  {
+    "country": "Estonia",
+    "location": "Estonia",
+    "query": "wordpress",
+    "profile": "freelance"
+  },
+  {
+    "country": "Estonia",
+    "location": "Estonia",
+    "query": "AI engineer",
+    "profile": "emprego"
+  },
+  {
+    "country": "Estonia",
+    "location": "Estonia",
+    "query": "AI engineer",
+    "profile": "freelance"
+  },
+  {
+    "country": "Estonia",
+    "location": "Estonia",
+    "query": "hospitality hotel restaurant marketing",
+    "profile": "emprego"
+  },
+  {
+    "country": "Estonia",
+    "location": "Estonia",
+    "query": "hospitality hotel restaurant marketing",
+    "profile": "freelance"
+  }
+]
