@@ -215,6 +215,13 @@ export async function main(args = process.argv.slice(2), io = console, base = pr
     return;
   }
 
+  if (comando === "indeed") {
+    const { comandoIndeed } = await import("./lib/indeed/comandos.mjs");
+    const codigo = await comandoIndeed(valores, io, base, extras);
+    if (codigo) process.exitCode = codigo;
+    return;
+  }
+
   if (comando === "descobrir") {
     const resultado = await descobrir({ baseDir: base, dryRun: valores.includes("--dry-run") });
     io.log(`Fontes: ${resultado.fontes}; novas: ${resultado.encontradas}; total local: ${resultado.vagas.length}; erros: ${resultado.erros.length}.`);
@@ -223,7 +230,7 @@ export async function main(args = process.argv.slice(2), io = console, base = pr
     return;
   }
 
-  io.log("Comandos: iniciar | doctor | vagas | vaga <url> | buscar <termo> | portal <url> | descobrir [--dry-run] | capturar <json> | duplicatas <json> | pacote <json> | proximo <status> <data> [n] | historico <id> <json> | greenhouse <board> | lever <site> [global|eu] | motor <area> <acao> [--stdin] | scan --all|--due|--source <id> [--json] | evaluate --new --profile emprego|freelance [--json] | digest --today [--json] | status [--yield] | tune | reposts [--window N] [--min-span N] [--retain-days N] [--json] | ingest --source <id> --file <json> | prepare --id <id> | funnel add|list | export --csv | shadow | migrar-descobertas");
+  io.log("Comandos: iniciar | doctor | vagas | vaga <url> | buscar <termo> | portal <url> | descobrir [--dry-run] | capturar <json> | duplicatas <json> | pacote <json> | proximo <status> <data> [n] | historico <id> <json> | greenhouse <board> | lever <site> [global|eu] | motor <area> <acao> [--stdin] | indeed login | indeed fetch [--country X] [--limit N] [--dry-run] [--json] | scan --all|--due|--source <id> [--json] | evaluate --new --profile emprego|freelance [--json] | digest --today [--json] | status [--yield] | tune | reposts [--window N] [--min-span N] [--retain-days N] [--json] | ingest --source <id> --file <json> | prepare --id <id> | funnel add|list | export --csv | shadow | migrar-descobertas");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

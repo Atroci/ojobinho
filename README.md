@@ -28,6 +28,7 @@
 ```bash
 git clone https://github.com/Atroci/ojobinho.git
 cd ojobinho
+npm install
 npm run init
 ```
 
@@ -93,7 +94,7 @@ Workable entra só pelas contas nomeadas em `params.accounts` (hoje Critical Man
 
 Vaga com `closes_at` vencido sai de `evaluate --new` e do `digest`. `reposts` marca anúncio republicado (`ghost_suspect`) na mesma fonte, empresa e conjunto de palavras do título, com URLs diferentes e pelo menos dois dias dentro de 90. Quadros agregadores ficam de fora. `evaluate --new` deixa essas vagas por último. `--retain-days` só limita a leitura; não apaga o banco. A ideia vem do career-ops (MIT); o runtime não é o de lá.
 
-Nada disso envia candidatura. Upwork, Workana e Freelanceradar não são raspados.
+Nada disso envia candidatura. Upwork, Workana e Freelanceradar não são raspados. Indeed também não. Quem clona o repositório entra com a própria conta (`node ojobinho.mjs indeed login`) e busca com `node ojobinho.mjs indeed fetch`. Um bot que já tenha o conector pode, no lugar disso, gravar o JSON e usar `ingest`. Os dois caminhos estão em [docs/indeed-mcp.md](docs/indeed-mcp.md).
 
 ## Lista pública de oportunidades
 
