@@ -85,6 +85,88 @@ test("Greenhouse usa endpoint fixo e normaliza fixture", async () => {
   ]);
 });
 
+test("Greenhouse mantém host EU oficial e normaliza carreira externa sem sair da API", async () => {
+  const chamadas = [];
+  const vaga = (id, absolute_url) => ({ ...greenhouseFixture.jobs[0], id, absolute_url });
+  const vagas = await buscarVagasGreenhouse("acme", {
+    fetchImpl: async (url, init) => {
+      chamadas.push(url);
+      assert.equal(init.redirect, "error");
+      assert.equal(url, "https://boards-api.greenhouse.io/v1/boards/acme/jobs?content=true");
+      return new Response(
+        JSON.stringify({
+          jobs: [
+            vaga(501, "https://job-boards.eu.greenhouse.io/acme/jobs/501"),
+            vaga(503, "https://boards.eu.greenhouse.io/acme/jobs/503"),
+            vaga(502, "https://careers.example.test/job_description?gh_jid=999"),
+            vaga(504, "https://other.eu.greenhouse.io/ignored/jobs/1"),
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    },
+    now: () => new Date(CAPTURED_AT),
+  });
+
+  assert.deepEqual(chamadas, ["https://boards-api.greenhouse.io/v1/boards/acme/jobs?content=true"]);
+  assert.deepEqual(
+    vagas.map((item) => item.url),
+    [
+      "https://job-boards.eu.greenhouse.io/acme/jobs/501",
+      "https://boards.eu.greenhouse.io/acme/jobs/503",
+      "https://job-boards.greenhouse.io/acme/jobs/502",
+      "https://job-boards.eu.greenhouse.io/acme/jobs/504",
+    ],
+  );
+  assert.deepEqual(
+    vagas.map((item) => item.id),
+    ["greenhouse:501", "greenhouse:503", "greenhouse:502", "greenhouse:504"],
+  );
+});
+
+test("Greenhouse rejeita esquema inseguro e host desconhecido sem id utilizável", async () => {
+  const base = greenhouseFixture.jobs[0];
+  const buscar = (job) => buscarVagasGreenhouse("acme", { fetchImpl: fetchFixture({ jobs: [job] }) });
+
+  await assert.rejects(() => buscar({ ...base, absolute_url: "javascript:alert(1)" }), /fora da lista HTTPS/);
+  await assert.rejects(
+    () => buscar({ ...base, absolute_url: "http://job-boards.greenhouse.io/acme/jobs/123" }),
+    /fora da lista HTTPS/,
+  );
+  await assert.rejects(
+    () => buscar({ ...base, absolute_url: "http://careers.example.test/jobs/123" }),
+    /fora da lista HTTPS/,
+  );
+  await assert.rejects(
+    () => buscar({ ...base, absolute_url: "https://user:pass@careers.example.test/jobs/123" }),
+    /fora da lista HTTPS/,
+  );
+  await assert.rejects(
+    () => buscar({ ...base, absolute_url: "https://careers.example.test:8443/jobs/123" }),
+    /fora da lista HTTPS/,
+  );
+  await assert.rejects(
+    () => buscar({ ...base, id: "123", absolute_url: "https://careers.example.test/jobs/123" }),
+    /Payload Greenhouse malformado/,
+  );
+  await assert.rejects(
+    () => buscar({ ...base, id: "123", absolute_url: "javascript:alert(1)" }),
+    /Payload Greenhouse malformado/,
+  );
+  await assert.rejects(
+    () => buscar({ ...base, id: "123", absolute_url: "http://unknown.example.test/jobs/123" }),
+    /Payload Greenhouse malformado/,
+  );
+  await assert.rejects(
+    () => buscar({ ...base, absolute_url: "https://job-boards.eu.greenhouse.io/outra/jobs/123" }),
+    /Payload Greenhouse malformado/,
+  );
+  await assert.rejects(
+    () => buscar({ ...base, absolute_url: "https://boards.greenhouse.io/outra/jobs/123" }),
+    /Payload Greenhouse malformado/,
+  );
+});
+
 test("Lever usa endpoint fixo e normaliza fixture", async () => {
   const vagas = await buscarVagasLever("acme", {
     fetchImpl: fetchFixture(leverFixture),

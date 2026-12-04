@@ -1,10 +1,52 @@
 import { obterJson, validarSlug, validarUrlHttps } from "./transport.mjs";
 
 const API_HOST = "boards-api.greenhouse.io";
-const JOB_HOSTS = ["boards.greenhouse.io", "job-boards.greenhouse.io"];
+const JOB_HOSTS = [
+  "boards.greenhouse.io",
+  "job-boards.greenhouse.io",
+  "boards.eu.greenhouse.io",
+  "job-boards.eu.greenhouse.io",
+];
+const CANONICAL_HOST = "job-boards.greenhouse.io";
+const CANONICAL_EU_HOST = "job-boards.eu.greenhouse.io";
 
 function erroPayload() {
   return new TypeError("Payload Greenhouse malformado.");
+}
+
+function erroUrl(mensagem = "fora da lista HTTPS permitida") {
+  return new TypeError(`URL da vaga Greenhouse ${mensagem}.`);
+}
+
+function lerUrl(valor) {
+  try {
+    return new URL(valor);
+  } catch {
+    throw erroUrl("inválida");
+  }
+}
+
+function httpsLimpo(url) {
+  return url.protocol === "https:" && !url.username && !url.password && (!url.port || url.port === "443");
+}
+
+function hostEuGreenhouse(hostname) {
+  return hostname.endsWith(".eu.greenhouse.io");
+}
+
+function resolverUrlVaga(absoluteUrl, board, providerId) {
+  const url = lerUrl(absoluteUrl);
+  if (!httpsLimpo(url)) throw erroUrl();
+
+  if (JOB_HOSTS.includes(url.hostname)) {
+    const validada = validarUrlHttps(absoluteUrl, JOB_HOSTS, "URL da vaga Greenhouse");
+    if ((validada.pathname.split("/")[1] ?? "") !== board) throw erroPayload();
+    return validada.href;
+  }
+
+  const host = hostEuGreenhouse(url.hostname) ? CANONICAL_EU_HOST : CANONICAL_HOST;
+  const canonica = validarUrlHttps(`https://${host}/${board}/jobs/${providerId}`, JOB_HOSTS, "URL da vaga Greenhouse");
+  return canonica.href;
 }
 
 function normalizarVaga(vaga, board, sourceUrl, capturedAt) {
@@ -24,10 +66,8 @@ function normalizarVaga(vaga, board, sourceUrl, capturedAt) {
     throw erroPayload();
   }
 
-  const url = validarUrlHttps(vaga.absolute_url, JOB_HOSTS, "URL da vaga Greenhouse");
-  if ((url.pathname.split("/")[1] ?? "") !== board) throw erroPayload();
-
   const providerId = String(vaga.id);
+  const url = resolverUrlVaga(vaga.absolute_url, board, providerId);
   return {
     id: `greenhouse:${providerId}`,
     providerId,
@@ -37,7 +77,7 @@ function normalizarVaga(vaga, board, sourceUrl, capturedAt) {
     title: vaga.title.trim(),
     location: vaga.location.name.trim(),
     description: vaga.content,
-    url: url.href,
+    url,
   };
 }
 
