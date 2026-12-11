@@ -22,6 +22,7 @@
     { "id": "lever", "adapter": "lever", "enabled": false, "profile": ["emprego"], "params": { "site": "", "company": "" } },
     { "id": "ashby", "adapter": "ashby", "enabled": false, "profile": ["emprego"], "params": { "board": "", "company": "" } },
     { "id": "upwork", "adapter": "upwork", "enabled": false, "profile": ["freelance"], "params": {} },
+    { "id": "indeed", "adapter": "indeed", "enabled": false, "profile": ["emprego", "freelance"], "params": {} },
     { "id": "workana", "adapter": "workana", "enabled": false, "profile": ["freelance"], "params": {} },
     { "id": "freelanceradar", "adapter": "freelanceradar", "enabled": false, "profile": ["freelance"], "params": {} },
     { "id": "fiverr", "adapter": "fiverr", "enabled": false, "profile": ["freelance"], "params": {} },

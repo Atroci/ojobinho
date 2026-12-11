@@ -1,0 +1,35 @@
+{
+  "listings": [
+    {
+      "native_id": "exemplo-seo-lisboa",
+      "title": "Especialista de SEO",
+      "company": "Northwind Labs",
+      "url": "https://exemplo.test/indeed/exemplo-seo-lisboa",
+      "location": "Lisboa, Portugal",
+      "remote": false,
+      "employment_type": "full_time",
+      "description": "Vaga sintética de SEO para teste. Não é um anúncio real.",
+      "pay_min": 1800,
+      "pay_max": 2400,
+      "pay_currency": "EUR",
+      "pay_period": "month",
+      "posted_at": "2026-11-20T09:00:00.000Z",
+      "closes_at": "2026-12-31"
+    },
+    {
+      "native_id": "exemplo-wp-remoto",
+      "title": "Desenvolvedor WordPress",
+      "company": "Oficina Modelo",
+      "url": "https://exemplo.test/indeed/exemplo-wp-remoto",
+      "location": "Remote, Europe",
+      "remote": true,
+      "employment_type": "contract",
+      "description": "Contrato sintético de WordPress para teste. Não é um anúncio real.",
+      "pay_min": 35,
+      "pay_max": 50,
+      "pay_currency": "EUR",
+      "pay_period": "hour",
+      "posted_at": "2026-11-18T09:00:00.000Z"
+    }
+  ]
+}

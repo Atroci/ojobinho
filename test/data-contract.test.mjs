@@ -100,6 +100,7 @@ test("gitignore cobre todos os caminhos privados do contrato", async () => {
     "tracker.csv",
     "data/*",
     "!data/pipeline.example.md",
+    "data/indeed-mcp-auth.json",
     "reports/*",
     "output/*",
   ]) assert.ok(gitignore.split("\n").includes(path), `Falta no .gitignore: ${path}`);

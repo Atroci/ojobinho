@@ -9,6 +9,8 @@ curriculo.md
 tracker.csv
 data/*
 !data/pipeline.example.md
+data/indeed-mcp-auth.json
+data/indeed-mcp-auth.json.tmp
 *.sqlite
 *.sqlite-journal
 *.sqlite-wal

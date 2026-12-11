@@ -29,7 +29,7 @@ Os caminhos abaixo são dados do candidato e ficam ignorados pelo Git:
 
 `data/descobertas.json` guarda a fila antiga do `descobrir`. Cada registro mantém identificador da origem, empresa, URL, primeira e última observação, última checagem e estado `ativa` ou `indisponivel`. Uma falha de fonte não altera o último estado conhecido.
 
-`data/ojobinho.db` é o SQLite da coleta contínua (CareerOps): vagas, corridas, avaliações, rascunhos e funil. Fica ignorado, como o resto de `data/`. `data/agenda.local.json` e `data/shadow/` também. Perfil preenchido em `config/perfis/emprego.md`, `config/perfis/freelance.md` e `config/regras.json` fica de fora do Git; só os `*.example.*` entram. Arquivos `*.sqlite` e `*.db` na raiz também ficam de fora.
+`data/ojobinho.db` é o SQLite da coleta contínua (CareerOps): vagas, corridas, avaliações, rascunhos e funil. Fica ignorado, como o resto de `data/`. `data/agenda.local.json` e `data/shadow/` também. `data/indeed-mcp-auth.json` guarda o OAuth do MCP do Indeed (access token, refresh token e o cliente registrado). Modo `0600`. Não entra no Git, no log nem no JSON de vagas. Perfil preenchido em `config/perfis/emprego.md`, `config/perfis/freelance.md` e `config/regras.json` fica de fora do Git; só os `*.example.*` entram. Arquivos `*.sqlite` e `*.db` na raiz também ficam de fora.
 
 IDs e nomes de anexos não aceitam caminhos. Gravações recusam arquivo existente, salvo quando o chamador passa explicitamente `replace: true`.
 

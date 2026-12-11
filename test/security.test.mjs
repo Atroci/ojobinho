@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
@@ -62,4 +63,7 @@ test("guard rejeita dados locais e permite somente artefatos sintéticos", () =>
   ];
 
   assert.deepEqual(arquivosPessoaisRastreados(rastreados), rastreados.slice(0, 13));
+  assert.ok(arquivosPessoaisRastreados(["data/indeed-mcp-auth.json"]).includes("data/indeed-mcp-auth.json"));
+  const ignorado = execFileSync("git", ["check-ignore", "-v", "data/indeed-mcp-auth.json"], { cwd: base, encoding: "utf8" });
+  assert.match(ignorado, /indeed-mcp-auth\.json/);
 });

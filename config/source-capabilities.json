@@ -258,6 +258,19 @@
       "hosts": [],
       "notes": "Sem raspagem e sem RSS. Outro agente empurra JSON do conector oficial. Proposta continua em rascunho até o sim humano."
     },
+    "indeed": {
+      "profile": ["emprego", "freelance"],
+      "discovery": "manual",
+      "project_detail": "manual",
+      "client_info": "no",
+      "notifications": "no",
+      "application_actions": "no",
+      "access_policy": "approved",
+      "import": "yes",
+      "method": "official-mcp-import",
+      "hosts": [],
+      "notes": "Sem raspagem de indeed.com nem de subdomínio de país. O scan não chama o MCP. Outro bot, com OAuth da conta Indeed no servidor oficial https://mcp.indeed.com/claude/mcp, grava JSON e o comando ingest lê o arquivo. Ferramentas de currículo e de empresa não são chamadas. Beta e orientado ao conector do Claude: cliente recusado não vira HTML."
+    },
     "workana": {
       "profile": ["freelance"],
       "discovery": "no",

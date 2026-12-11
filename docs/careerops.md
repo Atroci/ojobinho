@@ -83,4 +83,4 @@ A regra segue o detetor do career-ops (MIT, `detect-reposts.mjs`). O código é 
 
 ## O que não é varrido
 
-Upwork chega por `ingest --source upwork --file ...`, a partir do conector oficial. Workana e Freelanceradar chegam pelo mesmo comando, a partir de alerta de e-mail. Fiverr, Contra e PeoplePerHour são stubs. Wellfound e Computrabajo ficam desligados. A ponte opcional para um checkout do career-ops também fica desligada.
+Upwork chega por `ingest --source upwork --file ...`, a partir do conector oficial. Indeed chega por `node ojobinho.mjs indeed fetch`, que fala com o MCP oficial (`https://mcp.indeed.com/claude/mcp`) usando o login local `indeed login`. O scan não chama esse servidor e ninguém raspa `indeed.com`. Se o Indeed recusar o cliente, o mesmo JSON pode ser gravado por outro conector e lido com `ingest --source indeed`. O passo a passo está em [Indeed MCP](indeed-mcp.md). Workana e Freelanceradar chegam pelo mesmo comando de ingestão, a partir de alerta de e-mail. Fiverr, Contra e PeoplePerHour são stubs. Wellfound e Computrabajo ficam desligados. A ponte opcional para um checkout do career-ops também fica desligada.
