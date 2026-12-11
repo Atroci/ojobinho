@@ -40,6 +40,10 @@
     "ashby-pennylane": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
     "oracle-hcm-eu": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
     "workable": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
-    "sitemap-exemplo": { "min_interval_minutes": 720, "max_runs_per_day": 2 }
+    "sitemap-exemplo": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "carga-de-trabalhos": { "min_interval_minutes": 360 },
+    "realworkfromanywhere": { "min_interval_minutes": 360 },
+    "a16z-speedrun": { "min_interval_minutes": 720, "max_runs_per_day": 2 },
+    "joonow": { "min_interval_minutes": 720 }
   }
 }
