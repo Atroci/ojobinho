@@ -56,3 +56,8 @@
 - `lib/freelance/` reescreve em Node a nota e o preço de um motor próprio em Python. Só entra o que calcula; login, envio e leitura de conta ficam fora.
 - Habilidade em comum é obrigatória para `propose` e `maybe`. A nota sozinha já deixou passar projeto sem relação com o perfil.
 - Preços, categorias prioritárias e cortes vêm de `config/freelance.json`, fora do Git. O exemplo público não traz valores.
+
+## [2026-12-23] 99Freelas só pela listagem
+
+- A página do projeto não é aberta. Em 8 de 8 projetos conferidos em 2026-12-23, a listagem trazia a descrição inteira e a página só acrescentava o orçamento, "Aberto" em todos.
+- Prazo, propostas, categoria, nível, habilidades e avaliação do cliente saem da mesma listagem, sem pedido a mais.

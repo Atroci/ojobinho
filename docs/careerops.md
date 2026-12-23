@@ -104,7 +104,7 @@ Chaves de cada categoria em `config/freelance.json`:
 
 Fora das categorias, `out_of_scope` elimina o projeto por um termo e `exclude_together` por um grupo inteiro de termos no mesmo anúncio. Chave desconhecida é erro.
 
-Os termos casam como palavra ou expressão inteira, sem diferenciar acento. Plural e variação entram como termos separados. O piso (`floor`) só é comparado com orçamento fechado na mesma moeda. A listagem pública do 99Freelas não traz orçamento, então ali o piso não age.
+Os termos casam como palavra ou expressão inteira, sem diferenciar acento. Plural e variação entram como termos separados. O piso (`floor`) só é comparado com orçamento fechado na mesma moeda. A listagem pública do 99Freelas não traz orçamento, então ali o piso não age. Ela traz prazo, número de propostas, categoria, nível, habilidades e avaliação do cliente; categoria, nível e habilidades entram no fim da descrição, e a avaliação fica em `raw_json`.
 
 ## Sete dias de sombra
 
