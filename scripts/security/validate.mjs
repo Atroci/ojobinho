@@ -38,6 +38,7 @@ const PRIVATE_FILES = new Set([
   "config/perfis/emprego.md",
   "config/perfis/freelance.md",
   "config/regras.json",
+  "config/freelance.json",
   "curriculo.md",
   "data/pipeline.md",
   "tracker.csv",

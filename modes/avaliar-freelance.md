@@ -23,6 +23,8 @@ Cliente, quando o anúncio ou o JSON importado trouxer: país, pagamento verific
 - `draft_pitch`: rascunho na língua do anúncio. Não envie.
 - `connects_or_credits_cost`: só se a fonte informar.
 
+`node ojobinho.mjs pontuar --id ID --json` dá uma nota inicial sem modelo. Use como ponto de partida. Se o resultado for `skip` por falta de habilidade em comum, não suba para `propose` sem evidência no anúncio.
+
 ## Saída
 
 Grave com `evaluate --record`. O `verdict` é igual a `recommendation`.

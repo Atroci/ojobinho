@@ -11,3 +11,4 @@
 ## [2026-08-24] change | Portões de elegibilidade e idioma antes da nota, cache de pesquisa de empresa (TTL 30 dias), regras de verificação e estilo em aplicar.md — inspiração: MadsLorentzen/ai-job-search
 ## [2026-08-24] change | Detecção de publicações em massa: agruparConteudoDuplicado + comando duplicatas com testes
 ## [2026-08-24] change | Plugin Claude Code na raiz (.claude-plugin/plugin.json + 4 skills autocontidos) validado com claude plugin validate
+## [2026-12-23] change | Nota freelance determinística em lib/freelance e comando `pontuar`: habilidade em comum obrigatória, categoria pelo título e preço sugerido a partir de config/freelance.json

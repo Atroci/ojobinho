@@ -19,6 +19,7 @@ data/indeed-mcp-auth.json.tmp
 config/perfis/*
 !config/perfis/*.example.md
 config/regras.json
+config/freelance.json
 config/careerops.local.json
 reports/*
 !reports/.gitkeep

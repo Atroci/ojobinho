@@ -1,0 +1,36 @@
+{
+  "currency": "BRL",
+  "skills": {
+    "tier_1": ["google ads", "wordpress"],
+    "tier_2": ["seo", "google analytics", "google tag manager"],
+    "tier_3": ["automação", "landing page"]
+  },
+  "industries": ["ecommerce", "e-commerce", "clínica"],
+  "out_of_scope": ["trabalho acadêmico", "tcc", "ilustrador", "ilustradora"],
+  "exclude_together": [["wordpress", "aplicativo nativo"]],
+  "categories": {
+    "google_ads": {
+      "keywords": ["google ads", "tráfego pago", "gestor de tráfego", "mídia paga"],
+      "exclude_title": ["facebook", "instagram"],
+      "priority": true,
+      "model": "monthly",
+      "floor": null,
+      "default_price": null,
+      "days": null
+    },
+    "seo": {
+      "keywords": ["seo", "busca orgânica", "google meu negócio"],
+      "model": "monthly",
+      "floor": null,
+      "default_price": null,
+      "days": null
+    },
+    "web": {
+      "keywords": ["wordpress", "site", "landing page", "loja online"],
+      "model": "project",
+      "floor": null,
+      "default_price": null,
+      "days": null
+    }
+  }
+}
