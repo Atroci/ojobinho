@@ -57,6 +57,11 @@
 - Habilidade em comum é obrigatória para `propose` e `maybe`. A nota sozinha já deixou passar projeto sem relação com o perfil.
 - Preços, categorias prioritárias e cortes vêm de `config/freelance.json`, fora do Git. O exemplo público não traz valores.
 
+## [2026-12-23] Rascunho de proposta sem fato inventado
+
+- Um texto só, montado com a configuração da pessoa. Modelos com experiência, número de clientes ou resultado prontos ficam fora: quem copia o repositório enviaria fato que não é seu.
+- Lacuna vira `[PREENCHER: ...]` e entra em `missing`. O comando não grava e não envia.
+
 ## [2026-12-23] 99Freelas só pela listagem
 
 - A página do projeto não é aberta. Em 8 de 8 projetos conferidos em 2026-12-23, a listagem trazia a descrição inteira e a página só acrescentava o orçamento, "Aberto" em todos.

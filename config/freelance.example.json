@@ -1,5 +1,7 @@
 {
   "currency": "BRL",
+  "presentation": null,
+  "proofs": [],
   "skills": {
     "tier_1": ["google ads", "wordpress"],
     "tier_2": ["seo", "google analytics", "google tag manager"],
@@ -16,21 +18,27 @@
       "model": "monthly",
       "floor": null,
       "default_price": null,
-      "days": null
+      "days": null,
+      "deliverables": [],
+      "question": "Quanto você investe em anúncios por mês e o que conta como resultado?"
     },
     "seo": {
       "keywords": ["seo", "busca orgânica", "google meu negócio"],
       "model": "monthly",
       "floor": null,
       "default_price": null,
-      "days": null
+      "days": null,
+      "deliverables": [],
+      "question": "Quais páginas ou serviços você mais precisa que apareçam na busca?"
     },
     "web": {
       "keywords": ["wordpress", "site", "landing page", "loja online"],
       "model": "project",
       "floor": null,
       "default_price": null,
-      "days": null
+      "days": null,
+      "deliverables": [],
+      "question": "Os textos e as imagens já estão prontos?"
     }
   }
 }
