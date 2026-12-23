@@ -99,12 +99,27 @@ Chaves de cada categoria em `config/freelance.json`:
 | `exclude_title` | Qualquer termo no título tira o projeto desta categoria. |
 | `priority` | `true` soma 10 pontos. |
 | `propose_from` | Nota mínima para `propose`. O padrão é 50; `maybe` começa em 30. |
-| `floor`, `default_price`, `days`, `model` | Piso, preço padrão, prazo em dias e tipo de cobrança. |
+| `floor`, `default_price`, `days`, `model` | Piso, preço padrão, prazo em dias e tipo de cobrança (`monthly`, `hourly` ou `project`). |
 | `media_budget_tiers` | Preço por verba de mídia, em ordem: `[{"up_to": 1000, "price": 1}, {"up_to": null, "price": 2}]`. |
 
 Fora das categorias, `out_of_scope` elimina o projeto por um termo e `exclude_together` por um grupo inteiro de termos no mesmo anúncio. Chave desconhecida é erro.
 
 Os termos casam como palavra ou expressão inteira, sem diferenciar acento. Plural e variação entram como termos separados. O piso (`floor`) só é comparado com orçamento fechado na mesma moeda. A listagem pública do 99Freelas não traz orçamento, então ali o piso não age. Ela traz prazo, número de propostas, categoria, nível, habilidades e avaliação do cliente; categoria, nível e habilidades entram no fim da descrição, e a avaliação fica em `raw_json`.
+
+### Rascunho de proposta
+
+```bash
+node ojobinho.mjs rascunho --id ID
+```
+
+Monta um texto curto para você revisar. Não grava nem envia nada. Só usa o que está em `config/freelance.json`; o que falta sai como `[PREENCHER: ...]` e aparece em `missing`. Sem prova configurada, a linha é omitida e não entra em `missing`. `flags` repete os alertas da nota, como concorrência alta. Projeto `skip`, encerrado ou vaga de emprego não gera rascunho. O passo a passo para o agente está em [`modes/propor.md`](../modes/propor.md).
+
+| Chave | Efeito |
+|---|---|
+| `presentation` | Quem é você, em uma frase. |
+| `proofs` | Resultados reais: `[{"text": "...", "categories": ["seo"]}]`. Usa a primeira da categoria do projeto, ou a primeira sem `categories`. Prova de outra categoria nunca entra. |
+| `deliverables` | Por categoria. O que você entrega, um item por linha. |
+| `question` | Por categoria. Pergunta que fecha o texto. |
 
 ## Sete dias de sombra
 

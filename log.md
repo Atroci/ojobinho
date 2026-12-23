@@ -13,3 +13,4 @@
 ## [2026-08-24] change | Plugin Claude Code na raiz (.claude-plugin/plugin.json + 4 skills autocontidos) validado com claude plugin validate
 ## [2026-12-23] change | Nota freelance determinística em lib/freelance e comando `pontuar`: habilidade em comum obrigatória, categoria pelo título e preço sugerido a partir de config/freelance.json
 ## [2026-12-23] fix | 99Freelas: número de propostas e cliente voltam a ser lidos da listagem; entram prazo, categoria, nível, habilidades e avaliação do cliente, sem pedido a mais
+## [2026-12-23] change | Comando `rascunho` monta proposta freelance para revisão só com a configuração da pessoa e marca o que falta; passo a passo em modes/propor.md

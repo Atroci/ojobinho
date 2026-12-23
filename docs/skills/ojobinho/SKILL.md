@@ -112,6 +112,14 @@ node ojobinho.mjs prepare --id ID --profile freelance --json
 
 Isso cria rascunho local. `submitted` vem `false`. Nunca envie.
 
+Para o texto da proposta freelance, siga `modes/propor.md`:
+
+```bash
+node ojobinho.mjs rascunho --id ID --json
+```
+
+Pergunte à pessoa o que vier em `missing`. Não preencha por conta própria.
+
 ## Repost
 
 `evaluate --new` já ordena `ghost_suspect` por último. Não descarte essas linhas: são as mesmas vagas, só menos urgentes. A conta também sai em `status` e no `digest`. Para recalcular:

@@ -72,6 +72,7 @@ Sem plugin, os mesmos fluxos funcionam em qualquer agente compatível com `AGENT
 | Avaliar com portões, checar duplicata, organizar lote | `npm run motor -- score --stdin` (ver `lib/motor/README.md`) |
 | Varrer as fontes que estão no prazo | `node ojobinho.mjs scan --due --json` |
 | Pontuar a fila freelance e ver preço sugerido | `node ojobinho.mjs pontuar --json` |
+| Rascunhar proposta freelance para revisar | `node ojobinho.mjs rascunho --id ID` |
 | Ver o rendimento e o intervalo sugerido | `node ojobinho.mjs status --yield --json` |
 | Validar segurança | `npm run security` |
 | Conferir configuração | `npm run doctor` |
