@@ -9,6 +9,22 @@ export function urlsPaginas(paginas) {
   return Array.from({ length: total }, (_, indice) => `https://www.99freelas.com.br/projects?page=${indice + 1}`);
 }
 
+function texto(html) {
+  return decodificarEntidades(htmlParaTexto(html ?? "")).replace(/\s+/g, " ").trim();
+}
+
+function lerCliente(bloco) {
+  const html = bloco.match(/class="item-text client"[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? "";
+  const nota = Number(html.match(/data-score="([\d.]+)"/i)?.[1]);
+  const avaliacoes = html.match(/\(\s*(\d+)\s+avalia/i)?.[1];
+  return {
+    client: texto(html.split(/<span class="avaliacoes/i)[0]).replace(/^Cliente:\s*/i, ""),
+    // Sem avaliação o site manda nota 0.0, que não é nota ruim.
+    client_rating: avaliacoes && nota > 0 ? nota : null,
+    client_reviews: avaliacoes ? Number(avaliacoes) : null,
+  };
+}
+
 export function analisarListagem(html) {
   const blocos = String(html).split("result-item").slice(1);
   const saida = [];
@@ -19,8 +35,12 @@ export function analisarListagem(html) {
     const id = slug.match(/-(\d+)$/)?.[1] ?? slug;
     const titulo = bloco.match(/<h1 class="title">[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/i)?.[1] ?? "";
     const descricao = bloco.match(/data-content="([^"]*)"/)?.[1] ?? "";
-    const propostas = bloco.match(/Propostas:\s*(\d+)/i)?.[1];
-    const cliente = bloco.match(/class="item-text client"[^>]*>([\s\S]*?)<\//i)?.[1] ?? "";
+    const informacoes = bloco.match(/class="item-text information"[^>]*>([\s\S]*?)<(?:\/p|\/hgroup|div)\b/i)?.[1] ?? "";
+    const propostas = texto(informacoes).match(/Propostas:\s*(\d+)/i)?.[1];
+    // "Categoria | Nível | Publicado: ...". Sem os rótulos seguintes, não dá para saber o que é cada parte.
+    const partes = informacoes.split("|").map(texto);
+    const temRotulos = partes.length > 2 && /^Publicado/i.test(partes[2]);
+    const prazo = bloco.match(/<b class="datetime-restante"[^>]*cp-datetime="(\d+)"/i)?.[1];
     const publicado = bloco.match(/<b class="datetime"[^>]*cp-datetime="(\d+)"/i)?.[1];
     saida.push({
       id,
@@ -29,8 +49,12 @@ export function analisarListagem(html) {
       url: `https://www.99freelas.com.br/project/${slug}`,
       description: decodificarEntidades(descricao),
       proposals: propostas ? Number(propostas) : null,
-      client: htmlParaTexto(cliente).replace(/^Cliente:\s*/, ""),
+      ...lerCliente(bloco),
+      category: temRotulos ? partes[0] : null,
+      level: temRotulos ? partes[1] : null,
+      skills: [...bloco.matchAll(/<a class="habilidade"[^>]*>([\s\S]*?)<\/a>/gi)].map((achado) => texto(achado[1])).filter(Boolean),
       posted_at: publicado ? paraIso(Number(publicado)) : null,
+      closes_at: prazo ? paraIso(Number(prazo)) : null,
     });
   }
   return saida;
@@ -38,6 +62,12 @@ export function analisarListagem(html) {
 
 export function normalizar99Freelas(item) {
   if (!item?.title || !item?.url || !item?.id) return null;
+  // Entra no texto para o filtro, a nota e quem avalia lerem o que o cliente marcou no anúncio.
+  const marcado = [
+    item.category && `Categoria: ${item.category}.`,
+    item.level && `Nível: ${item.level}.`,
+    item.skills?.length && `Habilidades: ${item.skills.join(", ")}.`,
+  ].filter(Boolean).join(" ");
   return {
     native_id: String(item.id),
     url: item.url,
@@ -45,11 +75,17 @@ export function normalizar99Freelas(item) {
     company: item.client || "",
     location: "",
     remote: true,
-    description: item.description || "",
+    description: [item.description, marcado].filter(Boolean).join("\n\n"),
     proposals: item.proposals,
     posted_at: item.posted_at ?? null,
+    closes_at: item.closes_at ?? null,
     employment_type: "freelance",
-    raw: { id: item.id, client: item.client || "" },
+    raw: {
+      id: item.id,
+      client: item.client || "",
+      client_rating: item.client_rating ?? null,
+      client_reviews: item.client_reviews ?? null,
+    },
   };
 }
 
