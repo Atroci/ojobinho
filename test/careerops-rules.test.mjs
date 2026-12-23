@@ -25,6 +25,9 @@ test("termo casa palavra inteira, acento, ponto e expressão", () => {
   assert.equal(termoPresente("Build it with Next.js", "next.js"), true);
   assert.equal(termoPresente("nextjs role", "next.js"), false);
   assert.equal(termoPresente("Next.js and node", "js"), false);
+  assert.equal(termoPresente("Tudo em Next.js.", "next.js"), true);
+  assert.equal(termoPresente("Tudo em next.js.", "next"), false);
+  assert.equal(termoPresente("Vaga unpaid.", "unpaid"), true);
   assert.equal(termoPresente("go-to-market lead", "gtm"), false);
   assert.equal(termoPresente("GTM setup", "gtm"), true);
   assert.equal(termoPresente("Não remunerado", "não"), true);

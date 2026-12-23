@@ -50,6 +50,14 @@ node ojobinho.mjs scan --baseline --before 2026-11-24T00:00:00.000Z --json
 
 Isso grava `evaluator: baseline` e `verdict: skip`. Não chame modelo para essas linhas.
 
+Para ordenar a fila freelance antes de julgar, sem modelo:
+
+```bash
+node ojobinho.mjs pontuar --json
+```
+
+A nota e o preço são sugestão. Se `configured` vier `false`, avise que falta `config/freelance.json` e não use o resultado para decidir. O veredito continua sendo gravado com `evaluate --record`.
+
 Para julgar um id:
 
 ```bash

@@ -50,3 +50,9 @@
 - Os coletores públicos reimplementam o mapeamento do career-ops (MIT, commit `9d61e5a`) em cima do transporte fail-closed deste repositório. O fechamento inteiro do career-ops, com undici e js-yaml, não entra.
 - A varredura do operador é uma rotina do Grok Bot, não um cron de sistema. `scan --due` obedece ao intervalo em `config/agenda.json`. `tune` só recomenda; não muda o intervalo sozinho.
 - Dois perfis, emprego e freelance, com avaliação por hash de conteúdo. Nada é enviado sem o sim de uma pessoa.
+
+## [2026-12-23] Nota freelance determinística
+
+- `lib/freelance/` reescreve em Node a nota e o preço de um motor próprio em Python. Só entra o que calcula; login, envio e leitura de conta ficam fora.
+- Habilidade em comum é obrigatória para `propose` e `maybe`. A nota sozinha já deixou passar projeto sem relação com o perfil.
+- Preços, categorias prioritárias e cortes vêm de `config/freelance.json`, fora do Git. O exemplo público não traz valores.

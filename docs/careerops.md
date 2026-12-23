@@ -73,6 +73,39 @@ Cada vaga com `first_seen_at` até essa data ganha avaliação `evaluator: basel
 
 Uma vaga é avaliada uma vez por perfil, avaliador e hash de conteúdo. Mudou o texto que entra na decisão, o hash muda e a vaga volta para `evaluate --new`.
 
+## Nota freelance
+
+```bash
+node ojobinho.mjs pontuar --json
+node ojobinho.mjs pontuar --id ID --json
+```
+
+Pontua a fila freelance sem modelo e sem rede, da melhor para a pior. Não grava avaliação, não cria rascunho e não envia nada. `--limit N` muda o teto de 15.
+
+Copie `config/freelance.example.json` para `config/freelance.json` (fora do Git) e preencha habilidades, categorias e preços. Sem a cópia, `configured` vem `false` e a nota usa o exemplo.
+
+- `recommendation`: `propose`, `maybe` ou `skip`. Projeto sem nenhuma habilidade em comum é sempre `skip`, mesmo com nota alta.
+- `fit_score`: 0 a 100. Dividido por 20, cabe no `fit_score` de `evaluate --record`.
+- `category`: o título decide. A descrição só conta quando o título não nomeia categoria, ou para desempatar.
+- `suggested_price`: sai de `default_price` da categoria, ou de `media_budget_tiers` quando o anúncio cita a verba de mídia em reais. Sem preço preenchido, vem `null`.
+- `flags`: por que a nota caiu ou o projeto saiu.
+
+Chaves de cada categoria em `config/freelance.json`:
+
+| Chave | Efeito |
+|---|---|
+| `keywords` | Obrigatória. Termos que ligam o projeto à categoria. |
+| `require_title_any` | Se existir, pelo menos um termo precisa estar no título. |
+| `exclude_title` | Qualquer termo no título tira o projeto desta categoria. |
+| `priority` | `true` soma 10 pontos. |
+| `propose_from` | Nota mínima para `propose`. O padrão é 50; `maybe` começa em 30. |
+| `floor`, `default_price`, `days`, `model` | Piso, preço padrão, prazo em dias e tipo de cobrança. |
+| `media_budget_tiers` | Preço por verba de mídia, em ordem: `[{"up_to": 1000, "price": 1}, {"up_to": null, "price": 2}]`. |
+
+Fora das categorias, `out_of_scope` elimina o projeto por um termo e `exclude_together` por um grupo inteiro de termos no mesmo anúncio. Chave desconhecida é erro.
+
+Os termos casam como palavra ou expressão inteira, sem diferenciar acento. Plural e variação entram como termos separados. O piso (`floor`) só é comparado com orçamento fechado na mesma moeda. A listagem pública do 99Freelas não traz orçamento, então ali o piso não age.
+
 ## Sete dias de sombra
 
 Antes de desligar qualquer rotina antiga, rode a varredura por sete dias sem enviar nada. Uma vez por dia:
