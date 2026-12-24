@@ -43,7 +43,7 @@ Ledgers só crescem. Antes da primeira chamada de `profile`, `score`, `ledger` o
 2. Classifique elegibilidade só depois de checar residência, cidade/UF, modalidade, autorização de
    trabalho, tipo de contrato (CLT, PJ, estágio, temporário, freelancer) e jornada.
 3. Extraia senioridade, faixa de experiência, modalidade, locais, teto salarial publicado
-   comparável e cada requisito essencial. Marque cada requisito `met` / `partial` / `missing` /
+   com moeda e período (`salaryPeriod`; não anualize) e cada requisito essencial. Marque cada requisito `met` / `partial` / `missing` /
    `unclear` com evidência do currículo canônico. Sem evidência, sem `met`.
 4. `npm run motor -- score --stdin`. Aplique o portão antes da nota: `exclude`, `ask`, `skip`,
    `review`. Nota do motor / 20 = nota da rubrica A-G (80 = 4,0; 70 = 3,5).

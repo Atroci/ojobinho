@@ -2,7 +2,7 @@
 
 ## Profile input
 
-Send one JSON object to `profile set --stdin`. Send an object containing only intentional overrides to `profile migrate --stdin`; migration preserves existing identity fields, maps legacy `salaryPreference` to `targetCompensation`, adds current defaults, validates the complete result, and writes it atomically.
+Send one JSON object to `profile set --stdin`. Send an object containing only intentional overrides to `profile migrate --stdin`; migration preserves existing identity fields, maps legacy `salaryPreference` to `targetCompensation`, adds defaults only for `submissionMode`, `autoSubmitMinScore`, `manualReviewMinScore`, and `minMustHaveCoverage`, validates every value present, and writes the result atomically. Candidate facts are never filled in: required ones still absent are returned in `missing` (and `skills`/`industries` in `missingOptional`), `profile check` reports `configured: false`, and `score` refuses to run until the candidate supplies them.
 
 ```json
 {
@@ -62,6 +62,7 @@ Treat `mustHaves[].evidence` as private resume analysis. It is used locally and 
   "locations": ["Remote", "India"],
   "salaryMaximum": 12000000,
   "salaryCurrency": "INR",
+  "salaryPeriod": "year",
   "mustHaves": [
     { "requirement": "TypeScript", "status": "met", "evidence": "Resume-backed example" },
     { "requirement": "Distributed systems", "status": "partial", "evidence": "Related platform work, not exact claim" },
@@ -75,6 +76,8 @@ Allowed sources: `linkedin`, `greenhouse`, `lever`, `ashby`, `workable`, `comeet
 `source` remains the backward-compatible application channel. New workflows should also supply `discoverySource` (`direct-company`, `linkedin`, `x`, `yc`, `hacker-news`, `job-board`, `email`, `user-supplied`, `web-search`, or `other`) and `applicationChannel` using the allowed `source` values.
 
 Allowed posting statuses: `active`, `closed`, `unclear`. Allowed eligibility: `eligible`, `unclear`, `ineligible`. Allowed seniority: `junior`, `mid`, `senior`, `staff`, `principal`, `lead`, `manager`, `director`, `founding`, `unspecified`. Allowed work modes: `remote`, `hybrid`, `onsite`, `unspecified`. Must-have statuses: `met`, `partial`, `missing`, `unclear`.
+
+Allowed `salaryPeriod`: `hour`, `day`, `week`, `month`, `year`, `fixed`, `unspecified`. Copy the period the posting states; never infer it and never annualise the amount yourself (13th salary, PJ terms, and hours make that a guess). The amount is compared with the yearly `compensationFloor` only when the period is `year` and the currency matches. Any other period, or none, never fails the gate and earns no compensation points: the result carries a `compensation` gate with status `warn` and a gap saying the amount is not comparable, to be raised as a question.
 
 Assessment output retains `review`, `ask`, `skip`, and `exclude`, and adds `autoEligible`, `mustHaveCoverage`, and structured `gates`. `review` does not itself authorize submission.
 
