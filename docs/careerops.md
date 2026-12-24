@@ -60,6 +60,8 @@ Chaves de `config/regras.json`, por perfil (`emprego` e `freelance`):
 
 `evaluate --new` devolve no máximo 15 vagas. `--limit N` muda o teto.
 
+Bandeira desconhecida, bandeira sem o valor que ela pede e argumento solto param o comando com código 1, antes de rede e de gravação. `--limit 5` e `--limit=5` valem igual.
+
 O primeiro scan deixa um acervo antigo na fila. Para marcá-lo como visto, sem modelo:
 
 ```bash
@@ -67,7 +69,7 @@ node ojobinho.mjs evaluate --baseline --profile emprego --before 2026-11-24T00:0
 node ojobinho.mjs scan --baseline --before 2026-11-24T00:00:00.000Z --json
 ```
 
-Cada vaga com `first_seen_at` até essa data ganha avaliação `evaluator: baseline`, `verdict: skip`, motivo `baseline`. `evaluate --new` não a devolve, para nenhum bot. Vaga vista depois, ou cujo texto mude, volta para a fila. Sem `--before`, o corte é o acervo ativo inteiro.
+Cada vaga com `first_seen_at` até essa data ganha avaliação `evaluator: baseline`, `verdict: skip`, motivo `baseline`. `evaluate --new` não a devolve, para nenhum bot. Vaga vista depois, ou cujo texto mude, volta para a fila. Sem `--before`, o corte é o acervo ativo inteiro. `--dry-run` só mostra quantas vagas seriam marcadas. O baseline não aceita outro filtro, como `--source` ou `--limit`.
 
 `pay_floor_hourly_usd` continua a ser um piso em USD por hora. Antes da comparação, `pay_max` (ou `pay_min`, se não houver teto) é convertido com `pay_period` e `pay_currency` usando `config/cambio.json`. Hora em USD fica na mesma conta de antes. Mês, ano, dia e semana, e moedas da tabela, passam pela mesma régua. Moeda desconhecida ou período `fixed` não entra nesse piso; o piso de projeto fechado continua em `pay_floor_fixed`. As taxas são estáticas. Não há API de câmbio. A conversão de período segue a ideia do JobSpy v1.5.0, sem o runtime de lá.
 

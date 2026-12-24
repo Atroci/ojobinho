@@ -198,13 +198,6 @@ export async function main(args = process.argv.slice(2), io = console, base = pr
     return;
   }
 
-  if (comando === "duplicatas") {
-    const snapshots = await lerEntradaJson(valores[0], base);
-    const grupos = agruparConteudoDuplicado(snapshots);
-    io.log(grupos.length ? JSON.stringify(grupos, null, 2) : "Nenhuma publicação duplicada encontrada.");
-    return;
-  }
-
   if (comando === "motor") {
     // Motor determinístico (lib/motor): nota com portões, duplicatas, rodadas, fila de atenção, ledgers.
     // Estado privado em data/motor/ (ou JOB_APPLICATION_AGENT_STATE_DIR). Nunca envia nada.
@@ -230,7 +223,13 @@ export async function main(args = process.argv.slice(2), io = console, base = pr
     return;
   }
 
-  io.log("Comandos: iniciar | doctor | vagas | vaga <url> | buscar <termo> | portal <url> | descobrir [--dry-run] | capturar <json> | duplicatas <json> | pacote <json> | proximo <status> <data> [n] | historico <id> <json> | greenhouse <board> | lever <site> [global|eu] | motor <area> <acao> [--stdin] | indeed login | indeed fetch [--country X] [--limit N] [--dry-run] [--json] | scan --all|--due|--source <id>|--baseline [--before ISO] [--json] | evaluate --new --profile emprego|freelance [--limit N] [--json] | evaluate --baseline --profile emprego|freelance [--before ISO] | digest --today [--json] | status [--yield] | tune | reposts [--window N] [--min-span N] [--retain-days N] [--json] | ingest --source <id> --file <json> | pontuar [--id <id>] [--limit N] [--json] | rascunho --id <id> [--json] | prepare --id <id> | funnel add|list | export --csv | shadow | migrar-descobertas");
+  const uso = "Comandos: iniciar | doctor | vagas | vaga <url> | buscar <termo> | portal <url> | descobrir [--dry-run] | capturar <json> | duplicatas <json> | pacote <json> | proximo <status> <data> [n] | historico <id> <json> | greenhouse <board> | lever <site> [global|eu] | motor <area> <acao> [--stdin] | indeed login | indeed fetch [--country X] [--limit N] [--dry-run] [--json] | scan --all|--due|--source <id>|--baseline [--before ISO] [--dry-run] [--json] | evaluate --new --profile emprego|freelance [--limit N] [--json] | evaluate --baseline --profile emprego|freelance [--before ISO] [--dry-run] | digest --today [--json] | status [--yield] | tune | reposts [--window N] [--min-span N] [--retain-days N] [--json] | ingest --source <id> --file <json> | pontuar [--id <id>] [--limit N] [--json] | rascunho --id <id> [--json] | prepare --id <id> | funnel add --application <id> --event <evento> [--approved-by <nome>] [--amount N] | funnel list | export --csv | shadow | migrar-descobertas";
+  if (["ajuda", "help", "--help", "-h"].includes(comando)) {
+    io.log(uso);
+    return;
+  }
+  (io.error ?? io.log)(`Comando desconhecido: ${comando}\n${uso}`);
+  process.exitCode = 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
