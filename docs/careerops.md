@@ -158,6 +158,16 @@ A regra segue o detetor do career-ops (MIT, `detect-reposts.mjs`). O código é 
 
 `closes_at` guarda o dia ou o instante em que o anúncio deixa de aceitar candidatura, quando a fonte manda esse campo (`validThrough`, `PostingEndDate` e os nomes vizinhos). `evaluate --new` e `digest` não devolvem vaga cujo fecho já passou. No dia civil, sem hora, a vaga continua na fila até o dia seguinte em UTC. A ideia vem do career-ops (MIT, `6360bbb` e `8f59e4a`).
 
+### Vaga que some da fonte
+
+Sumir só encerra a vaga (`gone`) quando a fonte foi lida inteira, sem erro e sem linha ilegível. Contam como leitura inteira Greenhouse, Lever, Ashby, Workable, Oracle HCM, sitemap e `ats-dataset`, e só quando a corrida não sai `partial`. Sitemap e `ats-dataset` com zero vagas não encerram nada.
+
+Todas as outras fontes são janelas: RSS, busca, últimas N ou página com teto. Sair da janela não quer dizer que o anúncio fechou, por isso a corrida fica `ok` e a vaga continua na fila. Ela passa a `gone` depois de 30 dias sem ser vista (`DIAS_SEM_VER`, em `lib/ingest.mjs`). O prazo só é aplicado quando a própria fonte acabou de ser lida sem erro e sem suspeita. Fonte que não correu e vaga que entrou por `ingest` não vencem. Se a vaga reaparece, volta a ficar ativa.
+
+`suspect: true` numa fonte quer dizer que a leitura não foi aceita: caiu para menos de metade, veio vazia pela primeira vez, ou (99Freelas e Net-Empregos) não trouxe nenhum cartão, o que pode ser página de bloqueio. Nada é encerrado nessa corrida. RSS sem envelope `rss` ou `feed` é erro, não feed vazio. Se chegam linhas e nenhuma é reconhecida, a fonte sai `partial` com o motivo em `error`.
+
+Para quem escreve adaptador: `fetch` devolve `exhaustive: true` só se leu o inventário inteiro (sem isso, a ausência não encerra), e `unconfirmed: true` se não dá para confiar no vazio. `filtered(linha)` diz quais linhas `normalize` recusa de propósito.
+
 ## O que não é varrido
 
 Upwork chega por `ingest --source upwork --file ...`, a partir do conector oficial. Indeed chega por `node ojobinho.mjs indeed fetch`, que fala com o MCP oficial (`https://mcp.indeed.com/claude/mcp`) usando o login local `indeed login`. O scan não chama esse servidor e ninguém raspa `indeed.com`. Se o Indeed recusar o cliente, o mesmo JSON pode ser gravado por outro conector e lido com `ingest --source indeed`. O passo a passo está em [Indeed MCP](indeed-mcp.md). Workana e Freelanceradar chegam pelo mesmo comando de ingestão, a partir de alerta de e-mail. Fiverr, Contra e PeoplePerHour são stubs. Wellfound e Computrabajo ficam desligados. A ponte opcional para um checkout do career-ops também fica desligada.

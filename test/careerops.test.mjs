@@ -251,7 +251,7 @@ test("avaliação é por hash e perfil, e a fila vazia não grava chamada de mod
 
 test("vaga fechada só some depois de uma coleta completa, e zero suspeito não apaga na primeira vez", async () => {
   const base = await baseVazia();
-  const listar = (ids) => ({ listings: ids.map((id) => ({ native_id: id, title: `Dev WordPress ${id}`, url: `https://exemplo.test/${id}`, company: "Acme", description: "wordpress" })), errors: [] });
+  const listar = (ids) => ({ listings: ids.map((id) => ({ native_id: id, title: `Dev WordPress ${id}`, url: `https://exemplo.test/${id}`, company: "Acme", description: "wordpress" })), errors: [], exhaustive: true });
   let atual = ["1", "2"];
   const adaptadores = new Map([["boa", adaptador("boa", async () => listar(atual))]]);
   const extras = { fontes: [fonteBoa("boa")], adaptadores, capacidades: { sources: { boa: { access_policy: "approved", discovery: "yes" } } }, agenda, regras };

@@ -36,7 +36,7 @@ Cada ciclo executa a mesma sequência:
 4. Normaliza vaga para um contrato comum.
 5. Deduplica por provedor, tenant e ID da vaga.
 6. Atualiza `firstSeen`, `lastSeen` e `lastCheckedAt`.
-7. Marca como `indisponivel` uma vaga que sumiu de uma fonte consultada com sucesso.
+7. Marca como `indisponivel` uma vaga que sumiu de uma fonte consultada com sucesso. Se a fonte responder sem nenhuma vaga, espera uma segunda resposta vazia seguida.
 8. Mantém último estado conhecido se a fonte falhou; erro aparece no resumo.
 9. Grava estado por troca atômica de arquivo.
 

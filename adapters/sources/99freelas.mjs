@@ -107,7 +107,8 @@ export default {
         break;
       }
     }
-    return { listings, errors };
+    // Sem cartão, não há marcador conhecido que separe resultado vazio de bloqueio ou página trocada.
+    return { listings, errors, unconfirmed: !listings.length && !errors.length };
   },
   normalize: normalizar99Freelas,
 };

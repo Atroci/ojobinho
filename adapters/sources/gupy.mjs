@@ -4,13 +4,18 @@ import { httpsNoHost, limitar, paraIso } from "../../lib/careerops/text.mjs";
 const HOSTS = ["portal.gupy.io"];
 const CONFIDENCIAL = /^(?:empresa\s+)?confidencial$/i;
 
+function confidencial(vaga) {
+  if (vaga?.isConfidentialCareerPage === true) return true;
+  if (typeof vaga?.careerPageName === "string" && CONFIDENCIAL.test(vaga.careerPageName.trim())) return true;
+  return typeof vaga?.careerPageLogo === "string" && vaga.careerPageLogo.endsWith("/confidencial_logo.png");
+}
+
 export function normalizarGupyBusca(vaga) {
-  if (!vaga || vaga.isConfidentialCareerPage === true || typeof vaga.name !== "string" || !vaga.name.trim()) return null;
+  if (!vaga || confidencial(vaga) || typeof vaga.name !== "string" || !vaga.name.trim()) return null;
   const url = httpsNoHost(vaga.jobUrl, ["gupy.io"]);
   if (!url) return null;
   const company = typeof vaga.careerPageName === "string" ? vaga.careerPageName.trim() : "";
-  if (!company || CONFIDENCIAL.test(company)) return null;
-  if (typeof vaga.careerPageLogo === "string" && vaga.careerPageLogo.endsWith("/confidencial_logo.png")) return null;
+  if (!company) return null;
   const tipo = typeof vaga.workplaceType === "string" ? vaga.workplaceType.trim() : "";
   const rotulo = { remote: "Remoto", hybrid: "Híbrido", "on-site": "Presencial" }[tipo] || tipo;
   const partes = [rotulo, vaga.city, vaga.state, vaga.country].filter((item) => typeof item === "string" && item.trim());
@@ -52,5 +57,6 @@ export default {
     }
     return { listings, errors };
   },
+  filtered: confidencial,
   normalize: normalizarGupyBusca,
 };

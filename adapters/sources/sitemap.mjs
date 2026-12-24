@@ -42,6 +42,7 @@ function locs(xml) {
 export function analisarSitemap(xml, { jobPath, company, origem }) {
   const corpo = String(xml ?? "");
   if (/<sitemapindex\b/i.test(corpo)) return { index: locs(corpo), listings: [] };
+  if (!/<urlset\b/i.test(corpo)) throw new Error("sitemap: resposta sem urlset ou sitemapindex");
   const origemUrl = origem ? new URL(origem) : null;
   const listings = [];
   for (const loc of locs(corpo)) {
@@ -143,7 +144,8 @@ export default {
       partial = true;
       errors.push("sitemap: teto de URLs");
     }
-    return { listings, errors, partial };
+    // Zero vagas pode ser só mudança de endereço: job_path deixou de casar.
+    return { listings, errors, partial, exhaustive: !partial && listings.length > 0 };
   },
   normalize: normalizarSitemap,
 };

@@ -65,5 +65,6 @@ export default {
     if (!Array.isArray(json)) throw new Error("manfred: resposta não é uma lista");
     return { listings: json, errors: [] };
   },
+  filtered: (oferta) => typeof oferta?.status === "string" && oferta.status !== "ACTIVE",
   normalize: normalizarManfred,
 };

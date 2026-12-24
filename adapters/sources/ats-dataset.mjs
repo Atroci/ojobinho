@@ -228,7 +228,7 @@ async function lerFatia(url, ctx, maxBytes, maxRows) {
   let truncado = false;
   for (const grupo of metadata.row_groups ?? []) {
     const n = Number(grupo.num_rows);
-    if (!Number.isFinite(n) || n < 0) break;
+    if (!Number.isFinite(n) || n < 0) throw new Error("ats-dataset: grupo de linhas inválido");
     const linhas = await parquetReadObjects({
       file,
       metadata,
@@ -296,7 +296,8 @@ export default {
       }
       if (listings.length >= maxRows) break;
     }
-    return { listings, errors };
+    return { listings, errors, exhaustive: listings.length > 0 && errors.length === 0 };
   },
+  filtered: (linha) => !manterAts(linha) || hostProibido(linha.url),
   normalize: normalizarAts,
 };
