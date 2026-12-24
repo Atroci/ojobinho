@@ -117,6 +117,7 @@ Copie `config/freelance.example.json` para `config/freelance.json` (fora do Git)
 - `fit_score`: 0 a 100. Dividido por 20, cabe no `fit_score` de `evaluate --record`.
 - `category`: o título decide. A descrição só conta quando o título não nomeia categoria, ou para desempatar.
 - `suggested_price`: sai de `default_price` da categoria, ou de `media_budget_tiers` quando o anúncio cita a verba de mídia em reais. Sem preço preenchido, vem `null`.
+- `media_budget_brl`: a verba mensal lida no anúncio. Verba por dia, semana, ano ou projeto, e número ambíguo como `R$ 2 000`, vêm `null` e não escolhem faixa. Sem período escrito, a verba é tida como mensal.
 - `flags`: por que a nota caiu ou o projeto saiu.
 
 Chaves de cada categoria em `config/freelance.json`:
@@ -141,7 +142,7 @@ Os termos casam como palavra ou expressão inteira, sem diferenciar acento. Plur
 node ojobinho.mjs rascunho --id ID
 ```
 
-Monta um texto curto para você revisar. Não grava nem envia nada. Só usa o que está em `config/freelance.json`; o que falta sai como `[PREENCHER: ...]` e aparece em `missing`. Sem prova configurada, a linha é omitida e não entra em `missing`. `flags` repete os alertas da nota, como concorrência alta. Projeto `skip`, encerrado ou vaga de emprego não gera rascunho. O passo a passo para o agente está em [`modes/propor.md`](../modes/propor.md).
+Monta um texto curto para você revisar. Não grava nem envia nada. Só usa o que está em `config/freelance.json`; o que falta sai como `[PREENCHER: ...]` e aparece em `missing`. Sem prova configurada, a linha é omitida e não entra em `missing`. `flags` repete os alertas da nota, como concorrência alta, e `media_budget_brl` mostra a verba de mídia que escolheu o preço, para você conferir. Projeto `skip`, encerrado ou vaga de emprego não gera rascunho. O passo a passo para o agente está em [`modes/propor.md`](../modes/propor.md).
 
 | Chave | Efeito |
 |---|---|
@@ -202,3 +203,5 @@ Para quem escreve adaptador: `fetch` devolve `exhaustive: true` só se leu o inv
 ## O que não é varrido
 
 Upwork chega por `ingest --source upwork --file ...`, a partir do conector oficial. Indeed chega por `node ojobinho.mjs indeed fetch`, que fala com o MCP oficial (`https://mcp.indeed.com/claude/mcp`) usando o login local `indeed login`. O scan não chama esse servidor e ninguém raspa `indeed.com`. Se o Indeed recusar o cliente, o mesmo JSON pode ser gravado por outro conector e lido com `ingest --source indeed`. O passo a passo está em [Indeed MCP](indeed-mcp.md). Workana e Freelanceradar chegam pelo mesmo comando de ingestão, a partir de alerta de e-mail. Fiverr, Contra e PeoplePerHour são stubs. Wellfound e Computrabajo ficam desligados. A ponte opcional para um checkout do career-ops também fica desligada.
+
+No `ingest`, `pay_min` e `pay_max` em texto são lidos só quando não há dúvida: `1500.50`, `1.500,00`, `1,500.00`, `2 000`. Um separador seguido de três dígitos pode ser milhar ou decimal: `1.500` só vale 1500 com moeda BRL ou EUR, `1,500` só com USD ou GBP. O resto vira `null`. Prefira mandar número.
