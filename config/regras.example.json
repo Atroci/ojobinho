@@ -10,7 +10,7 @@
     "include_title_any": ["wordpress", "seo", "google ads", "loja online"],
     "exclude_title": ["account director"],
     "exclude": ["sem remuneração", "trabalho gratuito", "unpaid"],
-    "sources_allow": ["99freelas", "upwork", "workana", "workana-email", "freelanceradar", "freelanceradar-email", "fiverr", "contra", "manual"],
+    "sources_allow": ["99freelas", "upwork", "workana", "workana-email", "freelanceradar", "freelanceradar-email", "fiverr", "contra", "peopleperhour", "freelancer", "jobgether", "manual"],
     "max_age_hours": 72,
     "max_proposals": 40,
     "pay_floor_hourly_usd": 25

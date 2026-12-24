@@ -201,7 +201,7 @@ test("avaliação é por hash e perfil, e a fila vazia não grava chamada de mod
   const base = await baseVazia();
   const adaptadores = new Map([["boa", adaptador("boa", async () => ({ listings: [{ native_id: "1", title: "Dev WordPress", url: "https://exemplo.test/1", company: "Acme", description: "wordpress", remote: true }], errors: [] }))]]);
   await despachar("scan", ["--all", "--json"], ioDe(), base, {
-    fontes: [fonteBoa("boa")],
+    fontes: [{ ...fonteBoa("boa"), profile: ["emprego", "freelance"] }],
     adaptadores,
     capacidades: { sources: { boa: { access_policy: "approved", discovery: "yes" } } },
     agenda,
@@ -230,7 +230,7 @@ test("avaliação é por hash e perfil, e a fila vazia não grava chamada de mod
   db2.close();
   adaptadores.get("boa").fetch = async () => ({ listings: [{ native_id: "1", title: "Dev WordPress", url: "https://exemplo.test/1", company: "Acme", description: "wordpress e loja", remote: true }], errors: [] });
   await despachar("scan", ["--all", "--json"], ioDe(), base, {
-    fontes: [fonteBoa("boa")],
+    fontes: [{ ...fonteBoa("boa"), profile: ["emprego", "freelance"] }],
     adaptadores,
     capacidades: { sources: { boa: { access_policy: "approved", discovery: "yes" } } },
     agenda,

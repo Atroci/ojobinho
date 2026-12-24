@@ -60,7 +60,7 @@ Sem plugin, os mesmos fluxos funcionam em qualquer agente compatível com `AGENT
 |---|---|
 | Encontrar vagas para testar | `npm run vagas` |
 | Buscar em portais | `npm run buscar -- "designer remoto Brasil"` |
-| Atualizar fontes públicas configuradas | `npm run descobrir` |
+| Atualizar fontes pelo fluxo antigo (Gupy por empresa só existe aqui; para o resto, prefira `scan`, abaixo) | `npm run descobrir` |
 | Reconhecer fluxo do portal | `npm run portal -- "URL"` |
 | Colocar uma vaga na fila | `npm run vaga -- "URL"` |
 | Capturar descrição auditável | `npm run capturar -- data/input/vaga.json` |
