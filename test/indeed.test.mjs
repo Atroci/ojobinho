@@ -110,7 +110,7 @@ test("Indeed só entra por ingest e o scan --due não o tenta", async () => {
       ["indeed", vigiado],
       ["boa", { id: "boa", async fetch() { tentativas += 1; return { listings: [], errors: [] }; }, normalize: (vaga) => vaga }],
     ]),
-    capacidades: caps,
+    capacidades: { sources: { ...caps.sources, boa: { access_policy: "denied", discovery: "no" } } },
     agenda,
     regras,
     now: agora,

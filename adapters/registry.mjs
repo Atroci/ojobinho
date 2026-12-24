@@ -39,8 +39,27 @@ export async function carregarAdaptadores() {
   return mapa;
 }
 
+function erroDeConfiguracao(fonte, adapter, capacidade) {
+  if (coletaPermitida(capacidade) ? adapter : capacidade?.access_policy) return null;
+  if (!adapter) return `erro de configuração: a fonte "${fonte.id}" pede o adaptador "${fonte.adapter}", que não está registrado`;
+  return `erro de configuração: a fonte "${fonte.id}" (adaptador "${fonte.adapter}") não tem política em config/source-capabilities.json`;
+}
+
 export async function executarFonte(fonte, adapter, capacidade, ctx) {
   const inicio = Date.now();
+  const configuracao = erroDeConfiguracao(fonte, adapter, capacidade);
+  if (configuracao) {
+    return {
+      ok: false,
+      skipped: null,
+      rows: 0,
+      listings: [],
+      errors: [configuracao],
+      complete: false,
+      ms: Date.now() - inicio,
+      error: configuracao,
+    };
+  }
   if (!coletaPermitida(capacidade)) {
     return {
       ok: true,

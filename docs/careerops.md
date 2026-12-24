@@ -18,7 +18,7 @@ O processo termina sozinho. A saída é um único objeto:
 - `errors`: quantas fontes devolveram erro
 - `sources[]`: `id`, `ok`, `rows`, `new`, `changed`, `error`, `skipped`
 
-`skipped` pode ser `not-due`, `rate-limit` ou `policy`. Isso não é falha. Cada fonte também traz `status`: `ok`, `fail`, `partial` ou `skipped`. `partial` quer dizer que o quadro devolveu páginas a menos. Código 0 se alguma fonte correu ou se nenhuma estava no prazo. Código 2 se todas as tentativas falharam. Código 3 se outra execução segura a trava `data/careerops.lock`.
+`skipped` pode ser `not-due`, `rate-limit` ou `policy`. Isso não é falha. Já uma fonte sem entrada em `config/source-capabilities.json`, ou com um `adapter` que não existe, é erro de configuração: vem com `ok: false`, a mensagem em `error`, e nenhum pedido sai. Cada fonte também traz `status`: `ok`, `fail`, `partial` ou `skipped`. `partial` quer dizer que o quadro devolveu páginas a menos. Código 0 se alguma fonte correu ou se nenhuma estava no prazo. Código 2 se todas as tentativas falharam. Código 3 se outra execução segura a trava `data/careerops.lock`.
 
 Um timeout, um HTTP 5xx ou um 429 é tentado outra vez, uma só, com pausa. No 429 a pausa usa `Retry-After` até 30 segundos, senão 2 segundos. A ideia segue o career-ops (MIT, `bf5d0fc` e `7b0d9b1`).
 
@@ -28,13 +28,38 @@ Sem `--json`, a última linha é `CAREEROPS_SUMMARY` mais o mesmo objeto.
 
 `config/agenda.json` guarda o intervalo mínimo, em minutos, e o teto de corridas por dia no fuso `Europe/Lisbon`. O padrão é 240 minutos, ou seja, no máximo cerca de 6 vezes por dia. Remotive fica em 360 minutos e no máximo 4 corridas por dia. 99Freelas fica em 720 minutos, no máximo 2 corridas, e no máximo 3 páginas da listagem pública. Oracle HCM (`oracle-hcm`) também fica em 720 minutos e no máximo 2 corridas: a Oracle documenta o JSON de carreiras como uso interno, então a allowlist só aceita `*.oraclecloud.com`, a pausa entre páginas é de 1,2 s e não há login nem formulário.
 
+Uma fonte sem entrada própria na agenda herda a do adaptador, campo a campo. Um tenant privado de `oracle-hcm` continua, então, com 720 minutos e 2 corridas por dia. Com teto diário, o intervalo nunca fica abaixo de 24 horas divididas pelo teto.
+
 `workable` pede o widget público de cada slug em `params.accounts`. Não existe coleta do XML global `https://www.workable.com/boards/workable.xml`. `sitemap-exemplo` nasce desligado: para usar, copie a fonte, ponha `enabled` em true e troque `company`, `sitemap_url` e `job_path` (o grupo `(?<slug>...)` vira o título). O coletor não abre a página da vaga. Ideia do career-ops (MIT) e do ats-scrapers v0.4.0 (MIT).
 
-Os quadros Greenhouse, Lever e Ashby de empresas em Portugal e na Europa estão em `config/careerops.sources.json`, cada um com o seu `id` e `enabled`. Para desligar um, mude `enabled` para false. `oracle-hcm-eu` lista cinco tenants a mais (ArcelorMittal Poland, BTicino, Garrett Motion, illycaffe, INWIT) e nasce desligado, porque a Oracle trata o JSON como uso interno. A lista é curta de propósito. A ideia de quadros locais segue o career-ops (MIT, `680874e` e `267408a`); aqui só entram adaptadores que o oJobinho já tem.
+Os quadros Greenhouse, Lever e Ashby de empresas em Portugal e na Europa estão em `config/careerops.sources.json`, cada um com o seu `id` e `enabled`. Para ligar ou desligar um, use `config/careerops.local.json` (veja abaixo). `oracle-hcm-eu` lista cinco tenants a mais (ArcelorMittal Poland, BTicino, Garrett Motion, illycaffe, INWIT) e nasce desligado, porque a Oracle trata o JSON como uso interno. A lista é curta de propósito. A ideia de quadros locais segue o career-ops (MIT, `680874e` e `267408a`); aqui só entram adaptadores que o oJobinho já tem.
 
-`node ojobinho.mjs tune --json` lê o rendimento gravado em cada corrida (tentativas, vagas novas, hora da última vaga nova, taxa de erro) e recomenda `faster`, `slower` ou `keep`. A sugestão nunca fica abaixo do piso da fonte nem acima de um dia. `tune --apply` só grava `data/agenda.local.json`, que o Git ignora, e só deve rodar depois de um sim.
+`node ojobinho.mjs tune --json` lê o rendimento gravado em cada corrida (tentativas, vagas novas, hora da última vaga nova, taxa de erro) e recomenda `faster`, `slower` ou `keep`. A sugestão nunca fica abaixo do piso da fonte nem acima de um dia. `tune --apply` só grava `data/agenda.local.json`, que o Git ignora, e só deve rodar depois de um sim. Ele muda apenas `min_interval_minutes` das fontes com `faster` ou `slower`; o resto do arquivo fica como estava. O arquivo local soma-se a `config/agenda.json` fonte a fonte, então teto diário e limite de páginas publicados continuam valendo, a menos que você escreva outro valor ali.
 
 `node ojobinho.mjs status --yield --json` mostra a mesma conta junto da saúde das fontes.
+
+## Ligar, desligar e ajustar fontes
+
+Não edite `config/careerops.sources.json`, que o Git acompanha. Crie `config/careerops.local.json`, que o Git ignora:
+
+```json
+{
+  "sources": [
+    { "id": "oracle-hcm-eu", "enabled": true },
+    { "id": "greenhouse-n26", "enabled": false },
+    { "id": "gupy", "params": { "keywords": ["seo"] } },
+    { "id": "greenhouse-acme", "adapter": "greenhouse", "params": { "board": "acme", "company": "Acme" } }
+  ]
+}
+```
+
+- Cada item junta-se à fonte publicada de mesmo `id`. O que você não escreve (`adapter`, `enabled`, `profile`, `params`) continua como estava. Para usar uma fonte que nasce desligada, escreva `"enabled": true`.
+- `params` junta-se chave a chave, só no primeiro nível, e o valor escrito vence. Uma lista, como `keywords` ou `tenants`, substitui a lista inteira.
+- Trocar o `adapter` de um `id` publicado recomeça a fonte, sem herdar nada.
+- Um `id` novo precisa de `adapter` e nasce ligado.
+- A chave `careerops` de `config/fontes.json` aceita a mesma lista. Se os dois arquivos citam o mesmo `id`, `config/careerops.local.json` vence.
+
+A política de `config/source-capabilities.json` é a do adaptador. Se houver também uma entrada com o `id` da fonte, vale a mais restritiva: `denied` no `id` fecha a fonte mesmo com o adaptador aprovado.
 
 ## Perfis e filtro
 
