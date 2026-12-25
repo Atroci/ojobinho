@@ -104,6 +104,27 @@ export async function lerStdin(stdin = process.stdin) {
   return texto;
 }
 
+// Quantos argumentos cada comando usa e quais bandeiras aceita. CareerOps, indeed e motor têm leitor próprio.
+const ARGUMENTOS = {
+  iniciar: { max: 0 }, doctor: { max: 0 }, vagas: { max: 0 }, descobrir: { max: 0, bandeiras: ["--dry-run"] },
+  vaga: { max: 1 }, portal: { max: 1 }, capturar: { max: 1 }, duplicatas: { max: 1 }, pacote: { max: 1 }, greenhouse: { max: 1 },
+  historico: { max: 2 }, lever: { max: 2 }, proximo: { max: 3 },
+  buscar: { max: Infinity }, // texto livre: "-junior" é parte da busca
+};
+
+function conferirArgumentos(comando, valores) {
+  if (!Object.hasOwn(ARGUMENTOS, comando)) return;
+  const { max, bandeiras = [] } = ARGUMENTOS[comando];
+  const prefixo = comando === "buscar" ? "--" : "-";
+  let soltos = 0;
+  for (const valor of valores) {
+    if (bandeiras.includes(valor)) continue;
+    if (valor.startsWith(prefixo)) throw new TypeError(`Bandeira desconhecida: ${valor}. ${comando} ${bandeiras.length ? `só aceita ${bandeiras.join(", ")}` : "não aceita bandeiras"}.`);
+    soltos += 1;
+    if (soltos > max) throw new TypeError(`Argumento a mais: ${valor}. ${comando} aceita no máximo ${max}.`);
+  }
+}
+
 export async function main(args = process.argv.slice(2), io = console, base = process.cwd(), extras = {}) {
   const [comando = "ajuda", ...valores] = args;
   const valor = valores.join(" ");
@@ -116,6 +137,8 @@ export async function main(args = process.argv.slice(2), io = console, base = pr
     if (codigo) process.exitCode = codigo;
     return;
   }
+
+  conferirArgumentos(comando, valores);
 
   if (comando === "iniciar") {
     const criados = await iniciar(base);
@@ -198,13 +221,6 @@ export async function main(args = process.argv.slice(2), io = console, base = pr
     return;
   }
 
-  if (comando === "duplicatas") {
-    const snapshots = await lerEntradaJson(valores[0], base);
-    const grupos = agruparConteudoDuplicado(snapshots);
-    io.log(grupos.length ? JSON.stringify(grupos, null, 2) : "Nenhuma publicação duplicada encontrada.");
-    return;
-  }
-
   if (comando === "motor") {
     // Motor determinístico (lib/motor): nota com portões, duplicatas, rodadas, fila de atenção, ledgers.
     // Estado privado em data/motor/ (ou JOB_APPLICATION_AGENT_STATE_DIR). Nunca envia nada.
@@ -230,7 +246,13 @@ export async function main(args = process.argv.slice(2), io = console, base = pr
     return;
   }
 
-  io.log("Comandos: iniciar | doctor | vagas | vaga <url> | buscar <termo> | portal <url> | descobrir [--dry-run] | capturar <json> | duplicatas <json> | pacote <json> | proximo <status> <data> [n] | historico <id> <json> | greenhouse <board> | lever <site> [global|eu] | motor <area> <acao> [--stdin] | indeed login | indeed fetch [--country X] [--limit N] [--dry-run] [--json] | scan --all|--due|--source <id>|--baseline [--before ISO] [--json] | evaluate --new --profile emprego|freelance [--limit N] [--json] | evaluate --baseline --profile emprego|freelance [--before ISO] | digest --today [--json] | status [--yield] | tune | reposts [--window N] [--min-span N] [--retain-days N] [--json] | ingest --source <id> --file <json> | pontuar [--id <id>] [--limit N] [--json] | rascunho --id <id> [--json] | prepare --id <id> | funnel add|list | export --csv | shadow | migrar-descobertas");
+  const uso = "Comandos: iniciar | doctor | vagas | vaga <url> | buscar <termo> | portal <url> | descobrir [--dry-run] | capturar <json> | duplicatas <json> | pacote <json> | proximo <status> <data> [n] | historico <id> <json> | greenhouse <board> | lever <site> [global|eu] | motor <area> <acao> [--stdin] | indeed login | indeed fetch [--country X] [--limit N] [--dry-run] [--json] | scan --all|--due|--source <id>|--baseline [--before ISO] [--dry-run] [--json] | evaluate --new --profile emprego|freelance [--limit N] [--json] | evaluate --baseline --profile emprego|freelance [--before ISO] [--dry-run] | digest --today [--json] | status [--yield] | tune | reposts [--window N] [--min-span N] [--retain-days N] [--json] | ingest --source <id> --file <json> | pontuar [--id <id>] [--limit N] [--json] | rascunho --id <id> [--json] | prepare --id <id> | funnel add --application <id> --event <evento> [--approved-by <nome>] [--amount N] | funnel list | export --csv | shadow | migrar-descobertas";
+  if (["ajuda", "help", "--help", "-h"].includes(comando)) {
+    io.log(uso);
+    return;
+  }
+  (io.error ?? io.log)(`Comando desconhecido: ${comando}\n${uso}`);
+  process.exitCode = 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
