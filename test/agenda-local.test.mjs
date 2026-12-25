@@ -151,14 +151,22 @@ test("override privado só com id e enabled mantém adapter, perfil e params", a
   assert.deepEqual(fontes.novo, { id: "novo", adapter: "greenhouse", enabled: true, profile: ["emprego"], params: { board: "acme" } });
 });
 
-test("override sem enabled não liga fonte desligada, e trocar o adapter não herda params", async () => {
+test("override com adapter é entrada completa: nasce ligada e não herda nada", async () => {
   const base = await baseCom({
-    "config/careerops.local.json": { sources: [{ id: "oracle-hcm-eu", params: { limit: 1 } }, { id: "gupy", adapter: "lever", params: { site: "acme" } }] },
+    "config/careerops.local.json": {
+      sources: [{ id: "oracle-hcm-eu", adapter: "oracle-hcm", params: { limit: 1 } }, { id: "gupy", adapter: "lever", params: { site: "acme" } }],
+    },
   });
   const [gupy, oracle] = await carregarFontes(base);
+  assert.deepEqual(oracle, { id: "oracle-hcm-eu", adapter: "oracle-hcm", enabled: true, profile: ["emprego"], params: { limit: 1 } });
+  assert.deepEqual(gupy, { id: "gupy", adapter: "lever", enabled: true, profile: ["emprego"], params: { site: "acme" } });
+});
+
+test("override sem adapter e sem enabled mantém a fonte desligada", async () => {
+  const base = await baseCom({ "config/careerops.local.json": { sources: [{ id: "oracle-hcm-eu", params: { limit: 1 } }] } });
+  const oracle = (await carregarFontes(base))[1];
   assert.equal(oracle.enabled, false);
   assert.deepEqual(oracle.params, { limit: 1, tenants: [{ host: "a" }] });
-  assert.deepEqual(gupy.params, { site: "acme" });
 });
 
 test("fonte nova sem adapter continua recusada, com o id na mensagem", async () => {
@@ -206,4 +214,79 @@ test("fonte sem capacidade ou com adaptador desconhecido é erro de configuraç�
   const desconhecida = await rodar(await baseCom(), { id: "x", adapter: "guppy" }, mapa, {});
   assert.match(desconhecida.resumo.sources[0].error, /configuração.*"guppy"/);
   assert.equal(pedidos.length, 0);
+});
+
+test("ajuste local da fonte com nome de adaptador não atinge os tenants privados", async () => {
+  const base = await baseCom({ "data/agenda.local.json": { sources: { "oracle-hcm": { min_interval_minutes: 1080 } } } });
+  const agenda = await carregarAgenda(base);
+  assert.equal(intervaloDaFonte(agenda, "oracle-hcm", "oracle-hcm").min_interval_minutes, 1080);
+  const privado = intervaloDaFonte(agenda, "oracle-privado", "oracle-hcm");
+  assert.equal(privado.min_interval_minutes, 720);
+  assert.equal(privado.max_runs_per_day, 2);
+});
+
+test("erro de configuração não derruba a varredura agendada, mas continua visível", async () => {
+  const { mapa } = espiao("gupy");
+  mapa.set("ruim", { id: "ruim", async fetch() { throw new Error("caiu"); } });
+  const torta = { id: "x", adapter: "guppy", enabled: true, profile: ["emprego"], params: {} };
+  for (const flags of [{ all: true }, { due: true }]) {
+    const saida = await rodar(await baseCom(), torta, mapa, {}, { flags });
+    assert.equal(saida.exit, 0);
+    assert.equal(saida.resumo.errors, 1);
+    assert.equal(saida.resumo.sources[0].status, "fail");
+    assert.match(saida.resumo.sources[0].error, /configuração/);
+  }
+  const comFalha = await rodar(await baseCom(), torta, mapa, { ruim: APROVADA }, { flags: { all: true }, fontes: [torta, { ...torta, id: "ruim", adapter: "ruim" }] });
+  assert.equal(comFalha.exit, 2);
+});
+
+test("valor inválido na agenda local é ignorado com aviso e vale o publicado", async () => {
+  const base = await baseCom({
+    "data/agenda.local.json": {
+      sources: {
+        "99freelas": { min_interval_minutes: "abc", max_runs_per_day: "2x", max_pages: 0 },
+        "oracle-hcm": { min_interval_minutes: "1080", max_runs_per_day: null },
+        gupy: "rápido",
+      },
+    },
+  });
+  const agenda = await carregarAgenda(base);
+  assert.deepEqual(agenda.sources["99freelas"], AGENDA.sources["99freelas"]);
+  assert.deepEqual(agenda.sources["oracle-hcm"], { min_interval_minutes: 1080, max_runs_per_day: 2 });
+  assert.deepEqual(agenda.sources.gupy, AGENDA.sources.gupy);
+  const { mapa } = espiao("gupy");
+  const saida = await rodar(base, { id: "gupy", adapter: "gupy" }, mapa, { gupy: APROVADA }, { agenda: undefined });
+  assert.equal(saida.exit, 0);
+  assert.equal(saida.resumo.warnings.length, 5);
+  assert.ok(saida.resumo.warnings.some((aviso) => /99freelas.*max_runs_per_day.*2x/.test(aviso)));
+  const linhas = [];
+  await despachar("tune", ["--json"], { log: (linha) => linhas.push(linha) }, base);
+  assert.equal(JSON.parse(linhas.at(-1)).warnings.length, 5);
+});
+
+test("valor inválido na agenda publicada é recusado com fonte e campo", async () => {
+  const comTeto = (max_runs_per_day) => ({ ...AGENDA, sources: { gupy: { max_runs_per_day } } });
+  for (const teto of ["2x", 0, -1, true, ""]) {
+    await assert.rejects(async () => carregarAgenda(await baseCom({ "config/agenda.json": comTeto(teto) })), /config\/agenda\.json.*gupy.*max_runs_per_day/);
+  }
+  await assert.rejects(async () => carregarAgenda(await baseCom({ "config/agenda.json": { ...AGENDA, floor_minutes: "x" } })), /config\/agenda\.json.*floor_minutes/);
+});
+
+test("ingestão desfeita zera os contadores e conta como falha da fonte", async () => {
+  const base = await baseCom();
+  const listings = [{ native_id: "1", title: "A", url: "https://e.test/1" }, { native_id: "2", title: "B", url: "nada" }];
+  const mapa = new Map([["gupy", { id: "gupy", fetch: async () => ({ listings, errors: [] }) }]]);
+  const saida = await rodar(base, { id: "gupy", adapter: "gupy" }, mapa, { gupy: APROVADA });
+  assert.equal(saida.exit, 2);
+  assert.equal(saida.resumo.new, 0);
+  assert.equal(saida.resumo.sources[0].new, 0);
+  const db = abrirBanco(base);
+  try {
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM listings").get().n, 0);
+    assert.equal(db.prepare("SELECT new_rows AS n FROM run_sources").get().n, 0);
+    assert.deepEqual({ ...db.prepare("SELECT runs_failed, new_listings, last_new_at FROM source_yield").get() }, { runs_failed: 1, new_listings: 0, last_new_at: null });
+    assert.deepEqual({ ...db.prepare("SELECT fail_streak, last_attempt_at FROM sources").get() }, { fail_streak: 1, last_attempt_at: agora.toISOString() });
+  } finally {
+    db.close();
+  }
 });

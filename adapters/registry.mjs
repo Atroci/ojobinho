@@ -51,6 +51,7 @@ export async function executarFonte(fonte, adapter, capacidade, ctx) {
   if (configuracao) {
     return {
       ok: false,
+      config: true,
       skipped: null,
       rows: 0,
       listings: [],
