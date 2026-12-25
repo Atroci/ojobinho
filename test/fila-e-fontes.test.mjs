@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -104,6 +104,18 @@ test("vaga ingerida à mão continua decidida pelas regras", async () => {
   await json(base, "ingest", ["--source", "manual", "--file", "data/input/v.json"], {});
   assert.deepEqual(await fila(base, "emprego", {}), ["manual:m"]);
   assert.deepEqual(await fila(base, "freelance", {}), ["manual:m"]);
+});
+
+test("política negada ou ficheiro de políticas ausente não muda a rota da fonte", async () => {
+  const base = await baseCom((db) => ingerirVaga(db, "jobgether", vaga("1"), quando));
+  await configurar(base, [{ id: "jobgether", profile: ["freelance"] }]);
+  const politicas = join(base, "config/source-capabilities.json");
+  for (const access_policy of ["approved", "denied"]) {
+    await writeFile(politicas, JSON.stringify({ sources: { jobgether: { access_policy, discovery: "yes" } } }));
+    assert.deepEqual([await fila(base, "emprego", {}), await fila(base, "freelance", {})], [[], ["jobgether:1"]], access_policy);
+  }
+  await rm(politicas);
+  assert.deepEqual(await fila(base, "emprego", {}), []);
 });
 
 test("fonte privada sem perfil declarado continua nas duas filas", async () => {
