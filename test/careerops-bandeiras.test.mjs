@@ -259,7 +259,17 @@ test("prepare repetido devolve a candidatura que já existe, mesmo enviada; vaga
   const mudada = await preparar(27);
   assert.equal(new Set([primeira.application_id, freelance.application_id, mudada.application_id]).size, 3);
   assert.deepEqual([mudada.status, mudada.already_existed], ["draft", false]);
+  assert.equal(mudada.already_sent, primeira.application_id);
+  assert.match(mudada.notice, /já tem candidatura enviada/);
+  assert.equal(freelance.already_sent, null);
   assert.equal((await preparar(28)).application_id, mudada.application_id);
+
+  // O texto volta ao original: a candidatura do perfil freelance é do texto novo e não serve.
+  mudar("texto", 29);
+  const volta = await preparar(29, "--profile", "freelance");
+  assert.equal(volta.already_existed, false);
+  assert.equal((await preparar(30, "--profile", "freelance")).application_id, volta.application_id);
+  assert.equal((await preparar(30)).application_id, primeira.application_id);
 });
 
 test("indeed login só aceita --json", async () => {
