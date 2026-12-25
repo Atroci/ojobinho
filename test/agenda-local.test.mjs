@@ -290,3 +290,20 @@ test("ingestão desfeita zera os contadores e conta como falha da fonte", async 
     db.close();
   }
 });
+
+test("erro de configuração não gasta o intervalo nem conta no rendimento", async () => {
+  const base = await baseCom();
+  const { pedidos, mapa } = espiao("gupy");
+  const fonte = { id: "gupy", adapter: "gupy" };
+  const devida = (minutos, capacidades) => rodar(base, fonte, mapa, capacidades, { flags: { due: true }, now: new Date(agora.getTime() + minutos * 60_000) });
+  for (const minuto of [0, 5]) {
+    const { resumo } = await devida(minuto, {});
+    assert.equal(resumo.errors, 1, "o erro aparece em toda corrida");
+    assert.equal(resumo.sources[0].skipped, null);
+  }
+  const db = abrirBanco(base);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM source_yield").get().n, 0);
+  db.close();
+  await devida(10, { gupy: APROVADA });
+  assert.equal(pedidos.length, 1, "corre assim que a configuração fica certa");
+});
