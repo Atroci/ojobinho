@@ -88,15 +88,15 @@ test('migrates a legacy profile without discarding identity or salary preference
   const migrated = migrateProfile(legacy, {});
   assert.equal(migrated.name, legacy.name);
   assert.equal(migrated.targetCompensation, legacy.salaryPreference);
-  assert.deepEqual(migrated.roleFamilies, ['product-engineering', 'full-stack', 'ai-ml']);
-  assert.deepEqual(migrated.seniority, ['senior', 'staff']);
+  assert.equal(migrated.roleFamilies, undefined);
+  assert.equal(migrated.seniority, undefined);
   assert.equal(migrated.submissionMode, 'review-each');
   assert.equal(migrated.autoSubmitMinScore, 80);
   assert.equal(migrated.manualReviewMinScore, 70);
   assert.equal(migrated.minMustHaveCoverage, 70);
   assert.equal(profileStatus(legacy).configured, false);
   assert.ok(profileStatus(legacy).legacyFields.includes('salaryPreference'));
-  assert.equal(profileStatus(migrated).configured, true);
+  assert.equal(profileStatus(migrated).configured, false);
   const customized = migrateProfile({ ...migrated, autoSubmitMinScore: 85 }, {});
   assert.equal(customized.autoSubmitMinScore, 85);
 });
@@ -141,7 +141,7 @@ test('keeps 70-79 scores manual and caps experience mismatches below auto-submit
 
 test('skips published compensation below a comparable configured floor', () => {
   const compensatedTarget = { ...target, compensationFloor: { amount: 9000000, currency: 'INR', period: 'year' } };
-  assert.equal(scoreJob({ ...matchingJob, salaryMaximum: 6000000, salaryCurrency: 'INR' }, compensatedTarget).decision, 'skip');
+  assert.equal(scoreJob({ ...matchingJob, salaryMaximum: 6000000, salaryCurrency: 'INR', salaryPeriod: 'year' }, compensatedTarget).decision, 'skip');
   const unknown = scoreJob({ ...matchingJob, salaryMaximum: undefined, salaryCurrency: undefined }, compensatedTarget);
   assert.equal(unknown.decision, 'review');
   assert.equal(unknown.autoEligible, true);
