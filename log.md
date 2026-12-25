@@ -20,3 +20,4 @@
 ## [2026-12-25] fix | Motor só compara salário anual com piso anual e não inventa fato do candidato; verba de mídia só conta quando é mensal
 ## [2026-12-25] fix | Fila única por perfil pela configuração atual, com aviso de fonte escondida; `migrar-descobertas` leva as candidaturas para o id novo
 ## [2026-12-25] security | Validador recusa arquivo privado versionado; digest e CSV limpam texto de vaga; `ingest` só lê dentro do diretório de trabalho
+## [2026-12-25] change | Vaga com candidatura enviada (`funnel` com `sent`) sai das filas, com as cópias dela em outras fontes
