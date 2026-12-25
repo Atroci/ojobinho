@@ -148,7 +148,7 @@ test("override privado só com id e enabled mantém adapter, perfil e params", a
   const fontes = Object.fromEntries((await carregarFontes(base)).map((fonte) => [fonte.id, fonte]));
   assert.deepEqual(fontes["oracle-hcm-eu"], { ...FONTES.sources[1], enabled: true });
   assert.deepEqual(fontes.gupy, { ...FONTES.sources[0], enabled: false, params: { keywords: ["wordpress"], limit: 50 } });
-  assert.deepEqual(fontes.novo, { id: "novo", adapter: "greenhouse", enabled: true, profile: ["emprego"], params: { board: "acme" } });
+  assert.deepEqual(fontes.novo, { id: "novo", adapter: "greenhouse", enabled: true, profile: ["emprego", "freelance"], params: { board: "acme" } });
 });
 
 test("override com adapter é entrada completa: nasce ligada e não herda nada", async () => {
@@ -158,8 +158,8 @@ test("override com adapter é entrada completa: nasce ligada e não herda nada",
     },
   });
   const [gupy, oracle] = await carregarFontes(base);
-  assert.deepEqual(oracle, { id: "oracle-hcm-eu", adapter: "oracle-hcm", enabled: true, profile: ["emprego"], params: { limit: 1 } });
-  assert.deepEqual(gupy, { id: "gupy", adapter: "lever", enabled: true, profile: ["emprego"], params: { site: "acme" } });
+  assert.deepEqual(oracle, { id: "oracle-hcm-eu", adapter: "oracle-hcm", enabled: true, profile: ["emprego", "freelance"], params: { limit: 1 } });
+  assert.deepEqual(gupy, { id: "gupy", adapter: "lever", enabled: true, profile: ["emprego", "freelance"], params: { site: "acme" } });
 });
 
 test("override sem adapter e sem enabled mantém a fonte desligada", async () => {

@@ -9,7 +9,7 @@ Copiloto local de candidaturas para brasileiros. Responda em português do Brasi
 3. Para cada vaga, siga `modes/avaliar.md`. Só prepare candidatura quando a nota for pelo menos 4,0 ou quando o usuário decidir prosseguir.
 4. Use `modes/aplicar.md` para gerar os materiais.
 5. Para nota determinística com portões, checagem de duplicata, lotes e fila do que precisa de pessoa, use `npm run motor -- <area> <acao>` (`lib/motor/README.md`; nota do motor / 20 = nota da rubrica).
-6. Para pesquisa ampla, use `npm run buscar -- "termo"`. Para atualizar fontes públicas aprovadas, use `npm run descobrir`. Para reconhecer o fluxo de um anúncio, use `npm run portal -- "URL"`.
+6. Para pesquisa ampla, use `npm run buscar -- "termo"`. Para atualizar fontes públicas aprovadas, prefira a fila contínua do item 7 (`scan`). `npm run descobrir` é o fluxo antigo: continua suportado e só ele lê a Gupy por empresa. Para reconhecer o fluxo de um anúncio, use `npm run portal -- "URL"`.
 7. Para a fila contínua, use `node ojobinho.mjs scan --due --json`, `evaluate --new`, `digest --today` e `status`. O scan não chama modelo. O SQLite em `data/ojobinho.db` é a fonte de verdade das vagas coletadas. Siga `docs/skills/ojobinho/SKILL.md`.
 
 ## Limites

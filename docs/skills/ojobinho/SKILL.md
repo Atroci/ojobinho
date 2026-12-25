@@ -42,6 +42,8 @@ node ojobinho.mjs evaluate --new --profile freelance --bot grok --json
 
 O padrão devolve no máximo 15 itens. `--limit N` aumenta ou reduz. Saída: `{ "count": 0, "items": [] }` ou itens com `id`, `title`, `company`, `source`, `profile`, `content_hash`. Sem o texto da vaga.
 
+`warnings` lista fontes cujas vagas estão fora de todas as filas por causa de `config/regras.json`. Se vier algo ali, em `evaluate --new`, `queue`, `digest`, `status` ou `migrar-descobertas`, repasse à pessoa, mesmo com `count` 0. Não mude as regras por conta própria.
+
 No dia em que a coleta entra no ar, marque o acervo já gravado para nenhum bot avaliá-lo:
 
 ```bash
@@ -82,7 +84,7 @@ Vereditos de emprego: `apply`, `maybe`, `skip`. De freelance: `propose`, `maybe`
 node ojobinho.mjs digest --today
 ```
 
-O markdown é curto de propósito, para você colar no chat. `--json` devolve o mesmo conteúdo em objeto. Não há outro canal.
+O markdown é curto de propósito, para você colar no chat. `count` é a fila inteira; `queue` traz no máximo 30 por perfil. `--json` devolve o mesmo conteúdo em objeto. Não há outro canal.
 
 ## Rendimento
 

@@ -77,15 +77,19 @@ Chaves de `config/regras.json`, por perfil (`emprego` e `freelance`):
 | `include_title_any` | Se existir, é obrigatória: pelo menos um termo no título ou nas etiquetas. Menção só na descrição não passa. |
 | `exclude` | Qualquer termo no texto todo elimina a vaga. |
 | `exclude_title` | Qualquer termo no título elimina a vaga. |
-| `sources_allow` | Se existir, só essas fontes entram no perfil. |
+| `sources_allow` | Se existir, só essas fontes entram no perfil. Não puxa fonte declarada só para o outro perfil. |
 | `sources_deny` | Essas fontes ficam de fora. Vale mesmo com `sources_allow`. |
 | `locations_allow` | Locais aceitos. Vazio no anúncio não reprova. Remoto passa. |
-| `max_age_hours` | Idade máxima em marketplace. |
+| `max_age_hours` | Idade máxima em marketplace (99Freelas, Upwork, Workana, Freelancer.com e os outros de `MERCADOS` em `lib/rules.mjs`). |
 | `max_proposals` | Teto de propostas. |
 | `pay_floor_hourly_usd` | Piso por hora em USD, quando a vaga publica os dois. |
 | `pay_floor_fixed` e `pay_floor_currency` | Piso de projeto fechado. |
 
-`evaluate --new` devolve no máximo 15 vagas. `--limit N` muda o teto.
+Fonte varrida pelo scan cujo `profile` tem um perfil só (`["freelance"]`, por exemplo) entra apenas na fila desse perfil. Com os dois, ou sem `profile` numa fonte privada, as regras decidem. Ingestão manual (Upwork, Indeed, `manual`) e importação do `descobrir` também ficam com as regras. Para mudar, ponha `{ "id": "a-fonte", "profile": ["emprego", "freelance"] }` em `config/careerops.local.json`; vale na hora.
+
+Um `config/regras.json` antigo continua valendo como está. Se o `sources_allow` de freelance não listar fontes novas só de freelance, como `jobgether` e `freelancer`, as vagas delas não aparecem em fila nenhuma. `evaluate --new`, `digest`, `status` e `migrar-descobertas` dizem isso em `warnings`. Acrescente o `id` à lista para vê-las, ou a `sources_deny` para calar o aviso.
+
+`evaluate --new` devolve no máximo 15 vagas. `--limit N` muda o teto. `total` é a fila inteira. `status` e `digest` contam pelo mesmo critério: aberta, dentro das regras e do perfil, e sem avaliação do mesmo avaliador ou `baseline`. O avaliador é `grok` por padrão nos três; quem grava com outro nome passa `--bot NOME`.
 
 Bandeira desconhecida, bandeira sem o valor que ela pede e argumento solto param o comando com código 1, antes de rede e de gravação. `--limit 5` e `--limit=5` valem igual.
 
@@ -180,7 +184,7 @@ node ojobinho.mjs reposts --json
 
 Agrupa, dentro da mesma fonte, `company_key` e o conjunto de palavras do título. Entra no grupo quando há URLs diferentes, vistas em pelo menos dois dias, com intervalo mínimo de 1 dia e janela de 90. `--window`, `--min-span` e `--retain-days` mudam essas contas. `--retain-days` não apaga linha nenhuma: só ignora `first_seen_at` mais antigo que isso. Fontes agregadoras (Remote OK, ITJobs, Gupy de busca, e as outras em `lib/careerops/origem.mjs`) não entram. O scan também recalcula as marcas. `status` e `digest` mostram a conta. `evaluate --new` devolve a vaga marcada por último, sem a tirar da fila.
 
-Se o mesmo `cluster_id` tiver a cópia do quadro do empregador (Greenhouse, Lever, Ashby, Oracle HCM, Workable ou sitemap) e a cópia de um agregador, `evaluate --new` e o `digest` devolvem só a do empregador. A do agregador continua no banco. `employer_url` guarda a URL do quadro quando ela já veio na vaga ou quando a cópia do empregador está no mesmo cluster. A ideia segue o career-ops (MIT, `02c293d` e `703b2df`), sem sonda de rede.
+Se o mesmo `cluster_id` tiver a cópia do quadro do empregador (Greenhouse, Lever, Ashby, Oracle HCM, Workable ou sitemap) e a cópia de um agregador, `evaluate --new`, `status` e o `digest` ficam só com a do empregador, desde que ela própria esteja visível: ativa, no prazo e aprovada nas regras daquele perfil. Senão, a do agregador aparece. A do agregador continua no banco. `employer_url` guarda a URL do quadro quando ela já veio na vaga ou quando a cópia do empregador está no mesmo cluster. A ideia segue o career-ops (MIT, `02c293d` e `703b2df`), sem sonda de rede.
 
 A regra segue o detetor do career-ops (MIT, `detect-reposts.mjs`). O código é deste repositório.
 
@@ -199,6 +203,10 @@ Se a própria fonte manda a vaga como fechada (Manfred e Freelancer.com), ela pa
 `suspect: true` numa fonte quer dizer que a leitura não foi aceita: caiu para menos de metade, veio vazia pela primeira vez, ou não trouxe nenhuma vaga em 99Freelas, Net-Empregos, sitemap e `ats-dataset`, o que pode ser página de bloqueio ou endereço mudado. Nada é encerrado nessa corrida. RSS sem envelope inteiro, ou Atom com entradas, é erro, não feed vazio. Se chegam linhas e nenhuma é reconhecida, a fonte sai `partial` com o motivo em `error`.
 
 Para quem escreve adaptador: `fetch` devolve `exhaustive: true` só se leu o inventário inteiro (sem isso, a ausência não encerra), e `unconfirmed: true` se não dá para confiar no vazio. `capped: true` diz que o único problema foi parar no teto. `filtered(linha)` diz quais linhas `normalize` recusa de propósito, e `closed(linha)` devolve o id nativo da linha que a fonte declara fechada.
+
+## Importar o `descobrir`
+
+`descobrir` é o fluxo antigo, mantido porque só ele lê a Gupy por empresa. `node ojobinho.mjs migrar-descobertas` passa `data/descobertas.json` para o banco. Vaga `indisponivel` fecha também quando já estava importada. Um quadro que já é fonte do scan (mesmo adaptador e mesmo `board` ou `site`) entra com o `id` dessa fonte, então `greenhouse:feedzai` vira `greenhouse-feedzai`. Se o scan viu a vaga depois do `descobrir`, vale o scan. Linha importada antes com o `id` antigo é fechada, com as avaliações copiadas e as candidaturas levadas para a nova (`merged` conta quantas). `warnings` avisa quando `config/regras.json` ainda cita o `id` antigo. A cópia só evita nova avaliação se o conteúdo for o mesmo, incluindo o nome da empresa. Quadro sem fonte no scan só fecha rodando o comando de novo.
 
 ## O que não é varrido
 
