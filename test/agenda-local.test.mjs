@@ -158,8 +158,8 @@ test("override com adapter é entrada completa: nasce ligada e não herda nada",
     },
   });
   const [gupy, oracle] = await carregarFontes(base);
-  assert.deepEqual(oracle, { id: "oracle-hcm-eu", adapter: "oracle-hcm", enabled: true, profile: ["emprego"], params: { limit: 1 } });
-  assert.deepEqual(gupy, { id: "gupy", adapter: "lever", enabled: true, profile: ["emprego"], params: { site: "acme" } });
+  assert.deepEqual(oracle, { id: "oracle-hcm-eu", adapter: "oracle-hcm", enabled: true, profile: ["emprego", "freelance"], params: { limit: 1 } });
+  assert.deepEqual(gupy, { id: "gupy", adapter: "lever", enabled: true, profile: ["emprego", "freelance"], params: { site: "acme" } });
 });
 
 test("override sem adapter e sem enabled mantém a fonte desligada", async () => {

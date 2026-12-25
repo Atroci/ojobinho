@@ -43,7 +43,14 @@ async function json(base, comando, args, regras) {
 
 const fila = async (base, perfil, regras, ...args) => (await json(base, "evaluate", ["--new", "--profile", perfil, ...args], regras)).items.map((item) => item.id).sort();
 
+async function configurar(base, fontes) {
+  await mkdir(join(base, "config"), { recursive: true });
+  await writeFile(join(base, "config/careerops.local.json"), JSON.stringify({ sources: fontes.map((fonte) => ({ adapter: fonte.id, ...fonte })) }));
+  await writeFile(join(base, "config/source-capabilities.json"), JSON.stringify({ sources: Object.fromEntries(fontes.map((fonte) => [fonte.adapter ?? fonte.id, { access_policy: "approved", discovery: "yes" }])) }));
+}
+
 async function coletar(base, fontes, listagens) {
+  await configurar(base, fontes);
   return varrer({
     base,
     fontes: fontes.map((fonte) => ({ enabled: true, params: {}, adapter: fonte.id, ...fonte })),
@@ -290,4 +297,95 @@ test("migrar não reabre nem reescreve o que o scan viu depois", async () => {
   await migrar(base, [descoberta({ status: "indisponivel" }), descoberta({ providerId: "2" })]);
   assert.deepEqual(estados(base), [{ id: "greenhouse-acme:1", status: "active" }, { id: "greenhouse-acme:2", status: "gone" }]);
   assert.equal(linhas(base, "SELECT title FROM listings WHERE native_id = '1'")[0].title, "Título novo");
+});
+
+function gravarFonte(db, id, perfil, capacidade = { access_policy: "approved", discovery: "yes" }) {
+  db.prepare("INSERT INTO sources (id, adapter, profile, capabilities_json) VALUES (?, ?, ?, ?)").run(id, id, JSON.stringify(perfil), JSON.stringify(capacidade));
+}
+
+test("a rota segue a configuração atual, não a cópia no banco", async () => {
+  const base = await baseCom((db) => {
+    for (const id of ["privada", "removida", "corrigida"]) {
+      gravarFonte(db, id, ["emprego"]);
+      ingerirVaga(db, id, vaga(id), quando);
+    }
+  });
+  await configurar(base, [{ id: "privada", adapter: "remoteok", enabled: false }, { id: "corrigida", adapter: "remoteok", profile: ["freelance"] }]);
+  assert.deepEqual(await fila(base, "emprego", {}), ["privada:privada", "removida:removida"]);
+  assert.deepEqual(await fila(base, "freelance", {}), ["corrigida:corrigida", "privada:privada", "removida:removida"]);
+});
+
+test("ingest numa fonte do scan não muda a rota dela", async () => {
+  const base = await baseCom();
+  await configurar(base, [{ id: "jobgether", profile: ["freelance"] }]);
+  await mkdir(join(base, "data/input"), { recursive: true });
+  await writeFile(join(base, "data/input/v.json"), JSON.stringify([{ id: "abcdef1", title: "Dev WordPress", company: "Acme", url: "https://jobgether.com/offer/1", contractType: "freelance" }]));
+  await json(base, "ingest", ["--source", "jobgether", "--file", "data/input/v.json"], {});
+  assert.deepEqual(await fila(base, "emprego", {}), []);
+  assert.deepEqual(await fila(base, "freelance", {}), ["jobgether:abcdef1"]);
+});
+
+test("fila e digest avisam da fonte escondida por sources_allow, mesmo vazios", async () => {
+  const base = await baseCom((db) => ingerirVaga(db, "jobgether", vaga("1"), quando));
+  await configurar(base, [{ id: "jobgether", profile: ["freelance"] }]);
+  const regras = { emprego: {}, freelance: { sources_allow: ["99freelas"] } };
+  const { warnings } = await json(base, "status", [], regras);
+  assert.equal(warnings.length, 1);
+  for (const [comando, args] of [["evaluate", ["--new", "--profile", "freelance"]], ["queue", ["--profile", "emprego"]], ["digest", ["--today"]]]) {
+    const resumo = await json(base, comando, args, regras);
+    assert.equal(resumo.count, 0);
+    assert.deepEqual(resumo.warnings, warnings);
+  }
+  assert.ok((await rodar(base, "digest", ["--today"], regras)).join("\n").includes(`Aviso: ${warnings[0]}`));
+  const linhas = [];
+  await despachar("status", ["--json"], { log: (valor) => linhas.push(valor) }, base, { regras, agenda: { ...agenda, avisos: ["agenda ruim"] }, now: agora });
+  assert.deepEqual(JSON.parse(linhas.at(-1)).warnings, [...warnings, "agenda ruim"], "um aviso não apaga o outro");
+  regras.freelance.sources_deny = ["jobgether"];
+  assert.deepEqual((await json(base, "status", [], regras)).warnings, [], "negar de propósito cala o aviso");
+});
+
+test("migrar leva as candidaturas para o id novo sem apagar nenhuma", async () => {
+  const base = await baseCom();
+  await migrar(base, [descoberta()]);
+  await json(base, "prepare", ["--id", "greenhouse:acme:1"], {});
+  await json(base, "funnel", ["add", "--application", "1", "--event", "sent", "--approved-by", "Pessoa Teste"], {});
+  const db = abrirBanco(base);
+  db.prepare("INSERT INTO model_calls (at, command, listing_id) VALUES (?, 'evaluate --record', 'greenhouse:acme:1')").run(quando);
+  ingerirVaga(db, "greenhouse-acme", vaga("1"), "2026-12-19T00:00:00.000Z");
+  db.close();
+  await json(base, "prepare", ["--id", "greenhouse-acme:1"], {});
+  await comQuadro(base);
+  await migrar(base, [descoberta()]);
+  assert.deepEqual(linhas(base, "SELECT id, listing_id, status FROM applications ORDER BY id"), [
+    { id: 1, listing_id: "greenhouse-acme:1", status: "sent" },
+    { id: 2, listing_id: "greenhouse-acme:1", status: "draft" },
+  ]);
+  assert.deepEqual(linhas(base, "SELECT application_id, event FROM funnel_events"), [{ application_id: 1, event: "sent" }]);
+  assert.deepEqual(linhas(base, "SELECT listing_id FROM model_calls"), [{ listing_id: "greenhouse-acme:1" }]);
+});
+
+test("migrar avisa da fonte escondida e da regra que cita o id antigo", async () => {
+  const base = await baseCom();
+  await comQuadro(base);
+  await writeFile(join(base, "data/descobertas.json"), JSON.stringify([descoberta(), descoberta({ providerId: "2", url: "https://boards.greenhouse.io/acme/jobs/2" })]));
+  const { warnings } = await json(base, "migrar-descobertas", [], { emprego: { sources_allow: ["greenhouse:acme"] }, freelance: { sources_deny: ["greenhouse:acme"] } });
+  assert.equal(warnings.length, 3);
+  assert.match(warnings[0], /^greenhouse-acme: 2 vagas/);
+  assert.match(warnings[1], /regras\.emprego\.sources_allow cita greenhouse:acme.*greenhouse-acme/);
+  assert.match(warnings[2], /regras\.freelance\.sources_deny cita greenhouse:acme/);
+  const certas = { emprego: { sources_allow: ["greenhouse:acme", "greenhouse-acme"] }, freelance: {} };
+  assert.deepEqual((await json(base, "migrar-descobertas", [], certas)).warnings, []);
+});
+
+test("evaluate --id prefere a avaliação do conteúdo atual e a real à baseline", async () => {
+  const base = await baseCom((db) => {
+    ingerirVaga(db, "remotive", vaga("1"), quando);
+    avaliar(db, "remotive:1", "grok");
+    const inserir = db.prepare("INSERT INTO evaluations (listing_id, version, content_hash, profile_id, evaluator, evaluated_at, verdict, json) VALUES ('remotive:1', 1, ?, 'emprego', ?, '2026-12-24T11:00:00.000Z', 'skip', '{}')");
+    inserir.run(db.prepare("SELECT content_hash FROM listings").get().content_hash, "baseline");
+    inserir.run("hash-velho", "claude");
+  });
+  const resumo = await json(base, "evaluate", ["--id", "remotive:1", "--profile", "emprego"], {});
+  assert.equal(resumo.evaluation.evaluator, "grok");
+  assert.equal(resumo.stale, false);
 });

@@ -85,9 +85,9 @@ Chaves de `config/regras.json`, por perfil (`emprego` e `freelance`):
 | `pay_floor_hourly_usd` | Piso por hora em USD, quando a vaga publica os dois. |
 | `pay_floor_fixed` e `pay_floor_currency` | Piso de projeto fechado. |
 
-Fonte varrida pelo scan cujo `profile` tem um perfil só (`["freelance"]`, por exemplo) entra apenas na fila desse perfil. Com os dois, ou sem `profile` numa fonte privada, as regras decidem. Ingestão manual (Upwork, Indeed, `manual`) e importação do `descobrir` também ficam com as regras. Para mudar, ponha `{ "id": "a-fonte", "profile": ["emprego", "freelance"] }` em `config/careerops.local.json`; vale depois da próxima varredura dela.
+Fonte varrida pelo scan cujo `profile` tem um perfil só (`["freelance"]`, por exemplo) entra apenas na fila desse perfil. Com os dois, ou sem `profile` numa fonte privada, as regras decidem. Ingestão manual (Upwork, Indeed, `manual`) e importação do `descobrir` também ficam com as regras. Para mudar, ponha `{ "id": "a-fonte", "profile": ["emprego", "freelance"] }` em `config/careerops.local.json`; vale na hora.
 
-Um `config/regras.json` antigo continua valendo como está. Se o `sources_allow` de freelance não listar fontes novas só de freelance, como `jobgether` e `freelancer`, as vagas delas não aparecem em fila nenhuma. `status` diz isso em `warnings`. Acrescente o `id` à lista para vê-las.
+Um `config/regras.json` antigo continua valendo como está. Se o `sources_allow` de freelance não listar fontes novas só de freelance, como `jobgether` e `freelancer`, as vagas delas não aparecem em fila nenhuma. `evaluate --new`, `digest`, `status` e `migrar-descobertas` dizem isso em `warnings`. Acrescente o `id` à lista para vê-las, ou a `sources_deny` para calar o aviso.
 
 `evaluate --new` devolve no máximo 15 vagas. `--limit N` muda o teto. `total` é a fila inteira. `status` e `digest` contam pelo mesmo critério: aberta, dentro das regras e do perfil, e sem avaliação do mesmo avaliador ou `baseline`. O avaliador é `grok` por padrão nos três; quem grava com outro nome passa `--bot NOME`.
 
@@ -206,7 +206,7 @@ Para quem escreve adaptador: `fetch` devolve `exhaustive: true` só se leu o inv
 
 ## Importar o `descobrir`
 
-`descobrir` é o fluxo antigo, mantido porque só ele lê a Gupy por empresa. `node ojobinho.mjs migrar-descobertas` passa `data/descobertas.json` para o banco. Vaga `indisponivel` fecha também quando já estava importada. Um quadro que já é fonte do scan (mesmo adaptador e mesmo `board` ou `site`) entra com o `id` dessa fonte, então `greenhouse:feedzai` vira `greenhouse-feedzai`. Se o scan viu a vaga depois do `descobrir`, vale o scan. Linha importada antes com o `id` antigo é fechada, com as avaliações copiadas para a nova (`merged` conta quantas). A cópia só evita nova avaliação se o conteúdo for o mesmo, incluindo o nome da empresa. Quadro sem fonte no scan só fecha rodando o comando de novo.
+`descobrir` é o fluxo antigo, mantido porque só ele lê a Gupy por empresa. `node ojobinho.mjs migrar-descobertas` passa `data/descobertas.json` para o banco. Vaga `indisponivel` fecha também quando já estava importada. Um quadro que já é fonte do scan (mesmo adaptador e mesmo `board` ou `site`) entra com o `id` dessa fonte, então `greenhouse:feedzai` vira `greenhouse-feedzai`. Se o scan viu a vaga depois do `descobrir`, vale o scan. Linha importada antes com o `id` antigo é fechada, com as avaliações copiadas e as candidaturas levadas para a nova (`merged` conta quantas). `warnings` avisa quando `config/regras.json` ainda cita o `id` antigo. A cópia só evita nova avaliação se o conteúdo for o mesmo, incluindo o nome da empresa. Quadro sem fonte no scan só fecha rodando o comando de novo.
 
 ## O que não é varrido
 

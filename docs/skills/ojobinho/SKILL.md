@@ -42,6 +42,8 @@ node ojobinho.mjs evaluate --new --profile freelance --bot grok --json
 
 O padrão devolve no máximo 15 itens. `--limit N` aumenta ou reduz. Saída: `{ "count": 0, "items": [] }` ou itens com `id`, `title`, `company`, `source`, `profile`, `content_hash`. Sem o texto da vaga.
 
+`warnings` lista fontes cujas vagas estão fora de todas as filas por causa de `config/regras.json`. Se vier algo ali, em `evaluate --new`, `queue`, `digest`, `status` ou `migrar-descobertas`, repasse à pessoa, mesmo com `count` 0. Não mude as regras por conta própria.
+
 No dia em que a coleta entra no ar, marque o acervo já gravado para nenhum bot avaliá-lo:
 
 ```bash
