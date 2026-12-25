@@ -26,7 +26,7 @@ export default {
       timeoutMs: ctx.timeoutMs,
       now: () => ctx.now ?? new Date(),
     });
-    return { listings: vagas.map((vaga) => ({ ...vaga, company: params.company || params.site })), errors: [] };
+    return { listings: vagas.map((vaga) => ({ ...vaga, company: params.company || params.site })), errors: [], exhaustive: true };
   },
   normalize: normalizarLever,
 };

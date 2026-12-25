@@ -32,7 +32,7 @@ export default {
     const url = `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(params.board)}?includeCompensation=true`;
     const json = await buscarJson(url, ["api.ashbyhq.com"], ctx);
     if (!json || !Array.isArray(json.jobs)) throw new Error("ashby: resposta sem jobs");
-    return { listings: json.jobs.map((vaga) => ({ ...vaga, company: params.company || params.board })), errors: [] };
+    return { listings: json.jobs.map((vaga) => ({ ...vaga, company: params.company || params.board })), errors: [], exhaustive: true };
   },
   normalize: normalizarAshby,
 };

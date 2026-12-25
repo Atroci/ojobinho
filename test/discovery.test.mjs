@@ -39,7 +39,10 @@ test("descoberta persiste, deduplica e marca vaga ausente sem apagar histórico"
   assert.equal(second.vagas[0].lastSeen, "2026-08-14T06:00:00.000Z");
 
   const third = await descobrir({ baseDir, fetchImpl: fetchGupy([]), now: () => new Date("2026-08-14T12:00:00Z") });
-  assert.equal(third.vagas[0].status, "indisponivel");
+  assert.equal(third.vagas[0].status, "ativa");
+
+  const fourth = await descobrir({ baseDir, fetchImpl: fetchGupy([]), now: () => new Date("2026-08-14T18:00:00Z") });
+  assert.equal(fourth.vagas[0].status, "indisponivel");
   assert.equal(JSON.parse(await readFile(join(baseDir, "data/descobertas.json"), "utf8")).length, 1);
 });
 

@@ -39,10 +39,14 @@ export function dentroDoPiso(projeto, params = {}) {
   return maximo >= piso;
 }
 
+function encerrado(projeto) {
+  if (projeto?.deleted === true) return true;
+  if (projeto?.status && projeto.status !== "active") return true;
+  return Boolean(projeto?.frontend_project_status && projeto.frontend_project_status !== "open");
+}
+
 export function normalizarFreelancer(projeto) {
-  if (!projeto || typeof projeto !== "object" || projeto.deleted === true) return null;
-  if (projeto.status && projeto.status !== "active") return null;
-  if (projeto.frontend_project_status && projeto.frontend_project_status !== "open") return null;
+  if (!projeto || typeof projeto !== "object" || encerrado(projeto)) return null;
   const id = String(projeto.id ?? "");
   if (!/^\d{1,12}$/.test(id)) return null;
   const seo = typeof projeto.seo_url === "string" ? projeto.seo_url.trim() : "";
@@ -107,7 +111,9 @@ export default {
     }
     const projetos = json?.result?.projects;
     if (!Array.isArray(projetos)) throw new Error("freelancer: resposta sem projects");
-    return { listings: projetos.filter((projeto) => dentroDoPiso(projeto, params ?? {})), errors: [] };
+    return { listings: projetos.filter((projeto) => encerrado(projeto) || dentroDoPiso(projeto, params ?? {})), errors: [] };
   },
+  closed: (projeto) => (encerrado(projeto) ? String(projeto.id ?? "") : ""),
+  filtered: encerrado,
   normalize: normalizarFreelancer,
 };

@@ -77,13 +77,25 @@ export async function executarFonte(fonte, adapter, capacidade, ctx) {
     }
     const listings = [];
     const errors = [...(resultado?.errors ?? [])];
+    const doAdaptador = errors.length;
+    const closed = [];
+    let ilegiveis = 0;
     for (const bruto of resultado?.listings ?? []) {
       try {
+        const fechada = adapter.closed?.(bruto);
+        if (fechada) closed.push(fechada);
         const normal = adapter.normalize ? adapter.normalize(bruto) : bruto;
         if (normal) listings.push(normal);
+        // Linha que o adaptador descarta de propósito não conta como ilegível.
+        else if (!adapter.filtered?.(bruto)) ilegiveis += 1;
       } catch (erro) {
         errors.push(erro.message);
       }
+    }
+    let error = null;
+    if (!listings.length && ilegiveis) {
+      error = `${fonte.id}: ${ilegiveis} linha(s) recebida(s), nenhuma reconhecida`;
+      errors.push(error);
     }
     const incompleto = Boolean(resultado?.partial) || Boolean(resultado?.truncated);
     return {
@@ -94,8 +106,14 @@ export async function executarFonte(fonte, adapter, capacidade, ctx) {
       errors,
       complete: errors.length === 0 && !incompleto,
       partial: incompleto || errors.length > 0,
+      // Só quem declara ter lido o inventário inteiro pode encerrar vaga por ausência.
+      exhaustive: resultado?.exhaustive === true && errors.length === 0 && !incompleto && ilegiveis === 0,
+      // Parou só no teto dela: não é leitura completa, mas é uma janela boa.
+      capped: resultado?.capped === true && listings.length > 0 && errors.length === doAdaptador,
+      closed,
+      unconfirmed: Boolean(resultado?.unconfirmed),
       ms: Date.now() - inicio,
-      error: null,
+      error,
     };
   } catch (erro) {
     clearTimeout(estouro);

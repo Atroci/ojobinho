@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS run_sources (
   skipped TEXT,
   suspect INTEGER NOT NULL DEFAULT 0,
   status TEXT,
+  capped INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (run_id, source_id)
 );
 

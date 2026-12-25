@@ -299,6 +299,8 @@ export default {
     const maxPaginas = inteiro(params?.max_pages, MAX_PAGINAS, MAX_PAGINAS);
     const listings = [];
     const vistos = new Set();
+    let tetos = 0;
+    let semLocal = 0;
     let jaPediu = false;
     const intervalo = async () => {
       if (!jaPediu) {
@@ -309,6 +311,8 @@ export default {
     };
     for (const tenant of tenants) {
       let paginas = 0;
+      let lidas = 0;
+      let comLocal = 0;
       for (const consulta of consultasOracle(tenant.locations)) {
         let offset = 0;
         let total = Infinity;
@@ -327,12 +331,20 @@ export default {
             if (!pagina) throw new Error("resposta sem requisitionList");
             total = pagina.total;
             for (const vaga of pagina.lista) {
-              if (!manterOracleHcm(vaga, { location: consulta.location })) continue;
+              lidas += 1;
+              const temLocal = Boolean(vaga?.PrimaryLocation || vaga?.PrimaryLocationCountry || secundarios(vaga).length);
+              if (temLocal) comLocal += 1;
+              if (!manterOracleHcm(vaga, { location: consulta.location })) {
+                if (!temLocal) semLocal += 1;
+                continue;
+              }
               const id = String(vaga?.Id ?? "").trim();
-              if (!ID_VAGA.test(id)) continue;
-              const chave = `${tenant.siteNumber}:${id}`;
-              if (vistos.has(chave)) continue;
-              vistos.add(chave);
+              // Id ilegível segue adiante: normalize recusa e a leitura deixa de valer como completa.
+              if (ID_VAGA.test(id)) {
+                const chave = `${tenant.siteNumber}:${id}`;
+                if (vistos.has(chave)) continue;
+                vistos.add(chave);
+              }
               listings.push({
                 ...vaga,
                 company: tenant.company,
@@ -348,13 +360,17 @@ export default {
           errors.push(`oracle-hcm: ${tenant.company}: ${erro.message}`);
         }
         if (!falhou && offset < total) {
+          // Página curta antes do total é resposta estranha, não teto.
+          if (paginas >= maxPaginas) tetos += 1;
           const paginaRotulo = maxPaginas === 1 ? "página" : "páginas";
           errors.push(`oracle-hcm: ${tenant.company}: teto de ${maxPaginas} ${paginaRotulo}`);
           break;
         }
       }
+      // Sem local em nenhuma linha, o filtro geográfico tira tudo por engano.
+      if (lidas > 0 && comLocal === 0) errors.push(`oracle-hcm: ${tenant.company}: vagas sem campo de local`);
     }
-    return { listings, errors };
+    return { listings, errors, capped: tetos > 0 && errors.length === tetos, exhaustive: errors.length === 0 && semLocal === 0 };
   },
   normalize: normalizarOracleHcm,
 };

@@ -158,6 +158,18 @@ A regra segue o detetor do career-ops (MIT, `detect-reposts.mjs`). O código é 
 
 `closes_at` guarda o dia ou o instante em que o anúncio deixa de aceitar candidatura, quando a fonte manda esse campo (`validThrough`, `PostingEndDate` e os nomes vizinhos). `evaluate --new` e `digest` não devolvem vaga cujo fecho já passou. No dia civil, sem hora, a vaga continua na fila até o dia seguinte em UTC. A ideia vem do career-ops (MIT, `6360bbb` e `8f59e4a`).
 
+### Vaga que some da fonte
+
+Sumir só encerra a vaga (`gone`) quando a fonte foi lida inteira, sem erro e sem linha ilegível. Contam como leitura inteira Greenhouse, Lever, Ashby, Workable, Oracle HCM, sitemap e `ats-dataset`, e só quando a corrida não sai `partial`. Sitemap e `ats-dataset` com zero vagas saem com `suspect: true` e não encerram nada, por mais que se repita. Conta Workable com `enabled: false` e sitemap filho saltado (outro host ou `.gz`) fazem da leitura uma janela. Já tirar uma conta, um tenant ou um local da configuração encerra as vagas dele na leitura completa seguinte.
+
+Todas as outras fontes são janelas: RSS, busca, últimas N ou página com teto. Sair da janela não quer dizer que o anúncio fechou, por isso a corrida fica `ok` e a vaga continua na fila. Ela passa a `gone` 30 dias depois da primeira leitura boa que não a trouxe (`DIAS_SEM_VER`, em `lib/ingest.mjs`), e só numa corrida em que a própria fonte foi lida sem erro e sem suspeita. Pausa, falha e leitura suspeita não gastam prazo. Vaga que entrou por `ingest` não vence. Leitura `partial` só porque parou no teto de páginas ou linhas conta como janela; `partial` por erro não conta, então uma fonte com um feed ou uma conta sempre em falha não encerra nada até o erro ser corrigido ou o item sair da configuração.
+
+Se a própria fonte manda a vaga como fechada (Manfred e Freelancer.com), ela passa a `gone` na hora, em qualquer leitura. Se a vaga reaparece, volta a ficar ativa.
+
+`suspect: true` numa fonte quer dizer que a leitura não foi aceita: caiu para menos de metade, veio vazia pela primeira vez, ou não trouxe nenhuma vaga em 99Freelas, Net-Empregos, sitemap e `ats-dataset`, o que pode ser página de bloqueio ou endereço mudado. Nada é encerrado nessa corrida. RSS sem envelope inteiro, ou Atom com entradas, é erro, não feed vazio. Se chegam linhas e nenhuma é reconhecida, a fonte sai `partial` com o motivo em `error`.
+
+Para quem escreve adaptador: `fetch` devolve `exhaustive: true` só se leu o inventário inteiro (sem isso, a ausência não encerra), e `unconfirmed: true` se não dá para confiar no vazio. `capped: true` diz que o único problema foi parar no teto. `filtered(linha)` diz quais linhas `normalize` recusa de propósito, e `closed(linha)` devolve o id nativo da linha que a fonte declara fechada.
+
 ## O que não é varrido
 
 Upwork chega por `ingest --source upwork --file ...`, a partir do conector oficial. Indeed chega por `node ojobinho.mjs indeed fetch`, que fala com o MCP oficial (`https://mcp.indeed.com/claude/mcp`) usando o login local `indeed login`. O scan não chama esse servidor e ninguém raspa `indeed.com`. Se o Indeed recusar o cliente, o mesmo JSON pode ser gravado por outro conector e lido com `ingest --source indeed`. O passo a passo está em [Indeed MCP](indeed-mcp.md). Workana e Freelanceradar chegam pelo mesmo comando de ingestão, a partir de alerta de e-mail. Fiverr, Contra e PeoplePerHour são stubs. Wellfound e Computrabajo ficam desligados. A ponte opcional para um checkout do career-ops também fica desligada.

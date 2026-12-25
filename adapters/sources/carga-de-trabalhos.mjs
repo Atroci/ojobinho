@@ -1,12 +1,11 @@
 import { buscarTexto } from "../../lib/careerops/http.mjs";
-import { httpsNoHost, limitar, paraIso, tagTexto, tipoContrato } from "../../lib/careerops/text.mjs";
+import { blocosRss, httpsNoHost, limitar, paraIso, tagTexto, tipoContrato } from "../../lib/careerops/text.mjs";
 
 const HOSTS = ["cargadetrabalhos.pt"];
 const FEED = "https://cargadetrabalhos.pt/ofertas/feed/";
 
 export function itensCarga(xml) {
-  const blocos = String(xml).match(/<item\b[^>]*>[\s\S]*?<\/item>/gi) ?? [];
-  return blocos.map((bloco) => ({
+  return blocosRss(xml).map((bloco) => ({
     title: tagTexto(bloco, "title"),
     link: tagTexto(bloco, "link"),
     pubDate: tagTexto(bloco, "pubDate"),

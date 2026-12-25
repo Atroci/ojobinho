@@ -1,12 +1,11 @@
 import { buscarTexto } from "../../lib/careerops/http.mjs";
-import { htmlParaTexto, httpsNoHost, limitar, paraIso, tagTexto } from "../../lib/careerops/text.mjs";
+import { blocosRss, htmlParaTexto, httpsNoHost, limitar, paraIso, tagTexto } from "../../lib/careerops/text.mjs";
 
 const HOSTS = ["jobs.wordpress.net"];
 const FEED = "https://jobs.wordpress.net/feed/";
 
 export function itensWordpress(xml) {
-  const blocos = String(xml).match(/<item\b[^>]*>[\s\S]*?<\/item>/gi) ?? [];
-  return blocos.map((bloco) => ({
+  return blocosRss(xml).map((bloco) => ({
     title: tagTexto(bloco, "title"),
     link: tagTexto(bloco, "link"),
     pubDate: tagTexto(bloco, "pubDate"),

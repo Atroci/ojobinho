@@ -104,7 +104,7 @@ export default {
     const xml = await buscarTexto(URL_FEED_ITJOBS, [HOST_FEED], ctx);
     const lido = analisarItjobs(xml);
     const errors = lido.partial ? [`itjobs: o feed chegou ao limite de ${LIMITE_FEED_ITJOBS}`] : [];
-    return { listings: lido.listings, errors, partial: lido.partial };
+    return { listings: lido.listings, errors, partial: lido.partial, capped: lido.partial };
   },
   normalize: normalizarItjobs,
 };

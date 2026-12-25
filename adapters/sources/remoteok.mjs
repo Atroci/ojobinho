@@ -29,5 +29,7 @@ export default {
     if (!Array.isArray(data)) throw new Error("remoteok: resposta não é uma lista");
     return { listings: data, errors: [] };
   },
+  // A primeira linha da API é o aviso legal, não uma vaga.
+  filtered: (linha) => typeof linha?.legal === "string",
   normalize: normalizarRemoteOk,
 };

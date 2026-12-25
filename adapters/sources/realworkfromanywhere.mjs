@@ -1,6 +1,6 @@
 import { buscarTexto, pausa } from "../../lib/careerops/http.mjs";
 import { localCompativel } from "../../lib/careerops/geo.mjs";
-import { httpsNoHost, limitar, paraIso, tagTexto } from "../../lib/careerops/text.mjs";
+import { blocosRss, httpsNoHost, limitar, paraIso, tagTexto } from "../../lib/careerops/text.mjs";
 
 const HOSTS = ["www.realworkfromanywhere.com"];
 const FEED_PRINCIPAL = "https://www.realworkfromanywhere.com/rss.xml";
@@ -40,8 +40,7 @@ export function resolverFeedsRwfa(params = {}) {
 }
 
 export function itensRwfa(xml) {
-  const blocos = String(xml).match(/<item\b[^>]*>[\s\S]*?<\/item>/gi) ?? [];
-  return blocos.map((bloco) => {
+  return blocosRss(xml).map((bloco) => {
     const locais = ["location", "job:location", "region", "country", "city"]
       .map((tag) => tagTexto(bloco, tag))
       .filter(Boolean);

@@ -99,7 +99,8 @@ export default {
         }
       }
     }
-    return { listings: [...porId.values()], errors };
+    // Sem cartão, não há marcador conhecido que separe resultado vazio de bloqueio ou página trocada.
+    return { listings: [...porId.values()], errors, unconfirmed: !porId.size && !errors.length };
   },
   normalize: normalizarNetEmpregos,
 };
