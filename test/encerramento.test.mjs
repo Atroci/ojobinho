@@ -386,3 +386,24 @@ test("Oracle: linha sem local descartada impede o encerramento", async () => {
   assert.equal((await c.varrer(1, servir(1))).status, "ok");
   assert.deepEqual(c.contar(), { active: 4 });
 });
+
+test("leitura que parou no teto guarda a contagem: queda brusca na primeira leitura inteira é suspeita", async () => {
+  const vaga = (i) => ({ Id: String(i), Title: `Analyst ${i}`, PrimaryLocation: "Porto", PrimaryLocationCountry: "PT" });
+  const params = { limit: 12, max_pages: 1, tenants: [{ host: "estm.fa.em2.oraclecloud.com", siteNumber: "CX_1", company: "Acme" }] };
+  const pagina = (n, total) => async () => json({ items: [{ TotalJobsCount: total, requisitionList: serie(n, vaga, 1) }] });
+  const c = await cenario("oracle-hcm", params);
+  assert.equal((await c.varrer(0, pagina(12, 90))).status, "partial");
+  const curta = await c.varrer(1, pagina(2, 2));
+  assert.equal(curta.suspect, true);
+  assert.deepEqual(c.contar(), { active: 12 });
+  await c.varrer(2, pagina(2, 2));
+  assert.deepEqual(c.contar(), { active: 2, gone: 10 }, "confirmada na segunda leitura");
+});
+
+test("sitemap lido com zero vagas não encerra nem depois de 30 dias", async () => {
+  const c = await cenario("sitemap", { company: "Acme", sitemap_url: "https://acme.test/sitemap.xml", job_path: "^/jobs/(?<slug>[a-z0-9-]+)$" });
+  const mapa = (pasta) => async () => texto(`<?xml version="1.0"?><urlset>${["a", "b", "c"].map((slug) => `<url><loc>https://acme.test/${pasta}/${slug}</loc></url>`).join("")}</urlset>`, "application/xml");
+  await c.varrer(0, mapa("jobs"));
+  for (const n of [2, 20, 33, 70]) assert.equal((await c.varrer(n, mapa("careers"))).suspect, true);
+  assert.deepEqual(c.contar(), { active: 3 });
+});

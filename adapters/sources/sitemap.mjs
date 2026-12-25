@@ -152,7 +152,7 @@ export default {
       errors.push("sitemap: teto de URLs");
     }
     // Zero vagas pode ser só mudança de endereço: job_path deixou de casar.
-    return { listings, errors, partial, capped: tetos > 0 && errors.length === tetos, exhaustive: !partial && !saltado && listings.length > 0 };
+    return { listings, errors, partial, capped: tetos > 0 && errors.length === tetos, exhaustive: !partial && !saltado, unconfirmed: !listings.length && !errors.length };
   },
   normalize: normalizarSitemap,
 };

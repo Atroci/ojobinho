@@ -300,7 +300,7 @@ export default {
       }
       if (listings.length >= maxRows) break;
     }
-    return { listings, errors, capped: tetos > 0 && errors.length === tetos, exhaustive: listings.length > 0 && errors.length === 0 };
+    return { listings, errors, capped: tetos > 0 && errors.length === tetos, exhaustive: errors.length === 0, unconfirmed: !listings.length && !errors.length };
   },
   filtered: (linha) => !manterAts(linha) || hostProibido(linha.url),
   normalize: normalizarAts,
