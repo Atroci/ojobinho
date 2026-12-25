@@ -401,3 +401,30 @@ test("evaluate --id prefere a avaliação do conteúdo atual e a real à baselin
   assert.equal(resumo.evaluation.evaluator, "grok");
   assert.equal(resumo.stale, false);
 });
+
+test("vaga com candidatura enviada sai das duas filas, com as cópias de outras fontes; rascunho não", async () => {
+  // Enviar pela cópia do empregador ou pela do agregador dá no mesmo.
+  for (const enviada of ["greenhouse-acme:emp", "remotive:ag"]) {
+    const base = await baseCom((db) => {
+      ingerirVaga(db, "greenhouse-acme", vaga("emp", mesma()), quando);
+      ingerirVaga(db, "greenhouse-acme", vaga("outra-cidade", mesma({ location: "Porto" })), quando);
+      ingerirVaga(db, "remotive", vaga("ag", mesma()), quando);
+      ingerirVaga(db, "remotive", vaga("nada-a-ver", { company: "Outra" }), quando);
+    });
+    const antes = await fila(base, "emprego", {});
+    assert.deepEqual(antes, ["greenhouse-acme:emp", "greenhouse-acme:outra-cidade", "remotive:nada-a-ver"]);
+    await json(base, "prepare", ["--id", enviada, "--profile", "emprego"], {});
+    assert.deepEqual(await fila(base, "emprego", {}), antes, "rascunho continua na fila");
+
+    await json(base, "funnel", ["add", "--application", "1", "--event", "sent", "--approved-by", "Pessoa Teste"], {});
+    // Mesmo título e empresa na mesma fonte é outro anúncio. Só some se a enviada for a cópia dele em outra fonte.
+    const resta = enviada.startsWith("greenhouse") ? ["greenhouse-acme:outra-cidade", "remotive:nada-a-ver"] : ["remotive:nada-a-ver"];
+    for (const perfil of ["emprego", "freelance"]) {
+      assert.deepEqual(await fila(base, perfil, {}), resta, `${enviada} ${perfil}`);
+      assert.deepEqual(await fila(base, perfil, {}, "--reavaliar"), resta);
+    }
+    assert.deepEqual((await json(base, "status", [], {})).queue, { emprego: resta.length, freelance: resta.length });
+    assert.equal((await json(base, "digest", ["--today"], {})).count, resta.length * 2);
+    assert.equal((await json(base, "evaluate", ["--id", enviada, "--profile", "emprego"], {})).listing.id, enviada, "consulta direta continua");
+  }
+});
