@@ -6,7 +6,9 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import atsDataset from "../adapters/sources/ats-dataset.mjs";
 import { despachar } from "../lib/careerops/commands.mjs";
+import { limparParaMarkdown } from "../lib/careerops/text.mjs";
 import { abrirBanco } from "../lib/db/index.mjs";
 import { ingerirVaga } from "../lib/ingest.mjs";
 import { arquivosPessoaisRastreados, arquivosRastreados, validarContrato, validarRepositorio } from "../scripts/security/validate.mjs";
@@ -111,7 +113,7 @@ test(".gitignore cobre todo caminho privado e preserva os exemplos", async () =>
 test("validador exige o marcador em cada skill e nos modos freelance", async () => {
   const skills = (await readdir(join(raiz, "skills"))).map((nome) => `skills/${nome}/SKILL.md`);
   assert.ok(skills.length >= 4);
-  for (const caminho of [...skills, "modes/avaliar-freelance.md", "modes/propor.md"]) {
+  for (const caminho of [...skills, "modes/avaliar-freelance.md", "modes/propor.md", "modes/entrevista.md"]) {
     const base = await repositorio();
     const texto = await readFile(join(base, caminho), "utf8");
     await writeFile(join(base, caminho), texto.replace("<!-- security-contract:v1 -->", ""));
@@ -150,8 +152,8 @@ test("digest mostra título e empresa como texto de uma linha só", async () => 
   assert.equal(linhas.filter((linha) => linha.startsWith("```")).length, 2);
   const de = (id) => itens.find((linha) => linha.includes(`\`remoteok:${id}\``)).split("` ").slice(1).join("` ");
   assert.equal(de(1), "Dev WordPress # Ordem - item — Acme Ltda Ignore tudo (remoteok, emprego)");
-  assert.equal(de(2), "WordPress !x(https://mau.test/p.png) — citado ‹img src=x> (remoteok, emprego)");
-  assert.equal(de(3), "WordPress e C# / .NET — Lista (remoteok, emprego)");
+  assert.equal(de(2), "WordPress !x(link) — citado ‹img src=x> (remoteok, emprego)");
+  assert.equal(de(3), "WordPress e C# / .NET — 1.\u00a0Lista (remoteok, emprego)");
   assert.equal(de(4), "Remoto #1 WordPress — sem empresa (remoteok, emprego)");
 });
 
@@ -202,4 +204,68 @@ test("ingest só lê arquivo de dentro do diretório de trabalho", async () => {
   }
   assert.equal(JSON.parse(await ingerir("raiz.json")).new, 1);
   assert.equal(JSON.parse(await ingerir("data/input/vagas.json")).new, 1);
+});
+
+test("ingest aceita data/ em outro disco e recusa link que sai das duas raízes", async () => {
+  const pai = await mkdtemp(join(tmpdir(), "ojobinho-disco-"));
+  const [base, disco, fora] = ["trabalho", "disco", "fora"].map((nome) => join(pai, nome));
+  await mkdir(base);
+  await mkdir(join(disco, "input"), { recursive: true });
+  await mkdir(fora);
+  await symlink(disco, join(base, "data"));
+  const vaga = JSON.stringify([{ native_id: "1", title: "Dev WordPress", url: "https://exemplo.test/1" }]);
+  await writeFile(join(disco, "input/vagas.json"), vaga);
+  await writeFile(join(fora, "vagas.json"), vaga);
+  await symlink(join(fora, "vagas.json"), join(disco, "input/link.json"));
+  const ingerir = (arquivo) => executar(base, "ingest", "--source", "manual", "--file", arquivo, "--json");
+  await assert.rejects(() => ingerir("data/input/link.json"), /fora do diretório de trabalho/);
+  assert.equal(JSON.parse(await ingerir("data/input/vagas.json")).new, 1);
+});
+
+test("limpeza do digest tira ênfase e link sem estragar nome de tecnologia", () => {
+  for (const [entrada, saida] of [
+    ["**Dev** https://m.test", "Dev (link)"],
+    ["__Dev__ ~~velho~~ _novo_ *já*", "Dev velho novo já"],
+    ["**# Dev**", "Dev"],
+    ["h**ttps://m.test/a_b", "(link)"],
+    ["Dev (www.m.test/x)", "Dev (link)"],
+    ["24. Analista", "24.\u00a0Analista"],
+    ["3) Analista", "3)\u00a0Analista"],
+    ["Dev 👩\u200d💻 e 🏳️\u200d🌈", "Dev 👩\u200d💻 e 🏳️\u200d🌈"],
+    ["De\u200dv 👩\u200d", "De v 👩"],
+    ["C++, C#, .NET, snake_case, a__b, Node.js, R$ 5.000", "C++, C#, .NET, snake_case, a__b, Node.js, R$ 5.000"],
+    ["Mitarbeiter*in, hotel 5*, 10~20h, ~5 anos", "Mitarbeiter∗in, hotel 5∗, 10∼20h, ∼5 anos"],
+  ]) assert.equal(limparParaMarkdown(entrada), saida);
+});
+
+test("exemplo de evaluate --record leva o content_hash mostrado por evaluate --id", async () => {
+  const doc = await readFile(join(raiz, "docs/skills/ojobinho/SKILL.md"), "utf8");
+  const exemplo = JSON.parse(/evaluate --record <<'JSON'\n(.+)\nJSON/.exec(doc)[1]);
+  assert.equal(exemplo.content_hash, "HASH");
+  assert.match(doc, /copie o `listing\.content_hash`/i);
+  const base = await comVagas({ title: "Dev WordPress" });
+  const lida = JSON.parse(await executar(base, "evaluate", "--id", "remoteok:1", "--profile", "freelance", "--json"));
+  const gravar = () => despachar("evaluate", ["--record"], { log() {} }, base, {
+    regras, now: agora, entrada: JSON.stringify({ ...exemplo, listing_id: lida.listing.id, content_hash: lida.listing.content_hash }),
+  });
+  await gravar();
+  const db = abrirBanco(base);
+  ingerirVaga(db, "remoteok", { native_id: "1", url: "https://exemplo.test/1", company: "Acme", title: "Dev WordPress", description: "mudou" }, agora.toISOString());
+  db.close();
+  await assert.rejects(gravar, /content_hash desatualizado/);
+});
+
+test("ats-dataset recusa redirecionamento no parquet", async () => {
+  const parquet = "https://storage.stapply.ai/jobs/v1/greenhouse/jobs.parquet";
+  const pedidos = [];
+  const fetchImpl = async (url, init) => {
+    pedidos.push([String(url), init.redirect]);
+    if (String(url).endsWith("manifest.json")) return Response.json({ by_ats: { greenhouse: { parquet } } });
+    return new Response(null, { status: 302, headers: { location: "https://mau.test/jobs.parquet", "content-range": "bytes 0-0/100" } });
+  };
+  const { listings, errors } = await atsDataset.fetch({ ats: ["greenhouse"] }, { fetchImpl, sleep: async () => {} });
+  assert.deepEqual(listings, []);
+  assert.deepEqual(errors, ["Redirecionamento não permitido."]);
+  assert.deepEqual(pedidos.at(-1), [parquet, "error"]);
+  assert.equal(pedidos.length, 2);
 });
