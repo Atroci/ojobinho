@@ -6,37 +6,57 @@ import test from "node:test";
 
 import { despachar } from "../lib/careerops/commands.mjs";
 import { abrirBanco } from "../lib/db/index.mjs";
-import { verbaDeMidia } from "../lib/freelance/preco.mjs";
+import { lerVerbaDeMidia, verbaDeMidia } from "../lib/freelance/preco.mjs";
 import { ingerirVaga } from "../lib/ingest.mjs";
 
-test("verba de outro período não é lida como mensal", () => {
-  for (const texto of [
-    "Verba de R$ 50 por dia",
-    "Verba de R$ 50/dia",
-    "Verba de R$ 50 (diária)",
-    "R$ 50 em ads por dia",
-    "R$ 50 de verba diária",
-    "R$ 500 de mídia semanais",
-    "Orçamento semanal: R$ 500 em ads",
-    "Verba de R$ 24.000 por ano",
-    "Verba de R$ 24 mil anuais",
-    "100 reais de mídia por semana",
-    "Verba de R$ 3.000 pelo projeto",
-    "Verba de R$ 3.000 para o projeto todo",
-    "Verba de R$ 3.000 no total",
-    "Verba de R$ 3.000 para a campanha inteira",
-    "Verba de R$ 9.000 para 3 meses",
-    "Verba de R$ 700 por 7 dias",
-    "Verba mensal de R$ 50 por dia",
-    "Verba de R$ 50 diários, uns R$ 1.500 mensais",
-  ]) assert.equal(verbaDeMidia(texto), null, texto);
-});
-
-test("período mensal explícito vale mesmo com outro prazo na frase", () => {
-  assert.equal(verbaDeMidia("Verba de R$ 2.000 por mês, com relatório semanal"), 2000);
-  assert.equal(verbaDeMidia("Verba mensal de R$ 2.000 e relatório semanal"), 2000);
-  assert.equal(verbaDeMidia("R$ 2.000 de investimento em Google Ads por mês"), 2000);
-  assert.equal(verbaDeMidia("Relatório semanal. Verba de R$ 2.000. Reunião diária."), 2000);
+test("só o período ligado à verba decide se ela é mensal", () => {
+  const casos = {
+    mensal: [
+      ["Verba de R$ 2.000 todo mês, com relatório semanal", 2000],
+      ["Investimento de R$ 5.000 em Meta Ads, com otimização diária das campanhas", 5000],
+      ["Verba de R$ 2.000 em Google Ads\n- Reunião semanal\n- Otimização diária", 2000],
+      ["Verba de R$ 3.000 para Google Ads, contrato por 3 meses", 3000],
+      ["Verba de R$ 3.000 em Google Ads, 3 meses de contrato", 3000],
+      ["Verba de R$ 2.000 por mês, com relatório semanal", 2000],
+      ["Verba mensal de R$ 2.000 e relatório semanal", 2000],
+      ["R$ 2.000 de investimento em Google Ads por mês", 2000],
+      ["Relatório semanal. Verba de R$ 2.000. Reunião diária.", 2000],
+      ["Relatório semanal, verba de R$ 2.000", 2000],
+      ["Gestor de ads por 3 meses, verba de R$ 2.000", 2000],
+      ["Verba de R$ 2.000 no mês", 2000],
+      ["Verba de R$ 2.000 mês", 2000],
+      ["Verba de R$ 2.000/mês", 2000],
+      ["R$ 2.000 todos os meses em ads", 2000],
+      ["Verba de R$ 2.000 por mês durante 3 meses", 2000],
+      ["Verba de R$ 1.500 por mês (R$ 50 por dia)", 1500],
+      ["Verba de R$ 50 por dia ou R$ 1.500 por mês em ads", 1500],
+      ["Verba de R$ 2.000 no dia a dia", 2000],
+      ["Verba de R$ 2.000 todo dia 5", 2000],
+      ["Verba de R$ 2.000 para a campanha de Google Ads", 2000],
+    ],
+    outro: [
+      "Verba de R$ 100 todo dia", "Verba de R$ 100 todos os dias", "Verba de R$ 100 dia", "Verba de R$ 24.000 no ano",
+      "Verba de R$ 24.000 ao longo de 12 meses", "Verba de R$ 3.000 nos 3 meses", "Verba de R$ 3.000 nos primeiros 3 meses",
+      "Verba de R$ 50 por dia", "Verba de R$ 50/dia", "Verba de R$ 50 (diária)", "Verba de R$ 50 - diário", "R$ 50 em ads por dia", "R$ 50 por dia em ads",
+      "R$ 50 de verba diária", "R$ 500 de mídia semanais", "Orçamento semanal: R$ 500 em ads", "Verba semanal de R$ 500 em ads",
+      "Invisto por semana R$ 500 em ads", "Por dia, R$ 50 em ads", "Verba de R$ 24.000 por ano", "Verba de R$ 24 mil anuais",
+      "100 reais de mídia por semana", "Verba de R$ 500 a cada 15 dias", "Verba de R$ 200 todo fim de semana",
+      "Verba de R$ 3.000 pelo projeto", "Verba de R$ 3.000 para o projeto todo", "Verba de R$ 3.000 no total", "Investimento total de R$ 3.000",
+      "Verba única de R$ 3.000", "Verba de R$ 3.000 para a campanha inteira", "Verba de R$ 9.000 para 3 meses", "Verba de R$ 9.000 para gastar em 3 meses",
+      "Verba de R$ 700 por 7 dias", "Verba mensal de R$ 50 por dia", "Verba de R$ 50 em Google Ads e Meta Ads por dia",
+      "Verba de R$ 50 a R$ 80 por dia", "Verba de R$ 50 a diária", "Verba de R$ 50 diários, uns R$ 1.500 mensais", "Verba de R$ 50 por dia. R$ 800 em ads de reserva",
+    ],
+  };
+  for (const [texto, valor] of casos.mensal) assert.deepEqual(lerVerbaDeMidia(texto), { valor, descartada: null }, texto);
+  for (const texto of casos.outro) {
+    assert.equal(verbaDeMidia(texto), null, texto);
+    assert.ok(lerVerbaDeMidia(texto).descartada > 0, texto);
+  }
+  assert.deepEqual(lerVerbaDeMidia("Orçamento de R$ 800 pelo projeto"), { valor: null, descartada: null });
+  const inicio = performance.now();
+  lerVerbaDeMidia(`verba de R$ 50 ${"em ads ".repeat(20000)}`);
+  lerVerbaDeMidia("verba diaria ".repeat(20000));
+  assert.ok(performance.now() - inicio < 2000);
 });
 
 test("milhar separado por espaço não vira outro número", () => {
@@ -73,7 +93,10 @@ test("rascunho mostra a verba lida para quem revisa", async (t) => {
   assert.match(await executar("--id", mensal), /\nVerba de mídia lida no anúncio: R\$ 2\.000 por mês\. Confira\.\n/);
   const naoLida = JSON.parse(await executar("--id", diaria, "--json"));
   assert.deepEqual([naoLida.media_budget_brl, naoLida.suggested_price.amount], [null, 111]);
-  assert.doesNotMatch(await executar("--id", diaria), /Verba de mídia/);
+  assert.deepEqual(naoLida.flags, ["verba de mídia citada (R$ 50) não é claramente mensal e não entrou no preço"]);
+  assert.deepEqual([lida.flags, lida.fit_score, lida.recommendation], [[], naoLida.fit_score, naoLida.recommendation]);
+  assert.match(await executar("--id", diaria), /\nAtenção: verba de mídia citada \(R\$ 50\)/);
+  assert.doesNotMatch(await executar("--id", diaria), /Verba de mídia lida/);
 });
 
 test("valor em texto só entra no banco quando não há dúvida", async (t) => {

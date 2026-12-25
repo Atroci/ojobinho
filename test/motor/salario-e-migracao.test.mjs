@@ -33,6 +33,8 @@ test('só compara salário anual com o piso anual', () => {
       assert.equal(resultado.gaps.filter((gap) => /not comparable with the yearly floor/.test(gap)).length, 1);
     }
   }
+  assert.match(compensacao(scoreJob(vaga, perfil)).reason, /salaryPeriod is missing.*salaryPeriod: "year"/);
+  assert.doesNotMatch(compensacao(scoreJob({ ...vaga, salaryPeriod: 'month' }, perfil)).reason, /missing/);
   const abaixo = scoreJob({ ...vaga, salaryPeriod: 'year' }, perfil);
   assert.deepEqual([abaixo.decision, compensacao(abaixo).status], ['skip', 'fail']);
   const acima = scoreJob({ ...vaga, salaryPeriod: 'year', salaryMaximum: 95000 }, perfil);

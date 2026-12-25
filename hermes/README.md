@@ -29,6 +29,8 @@ cp ~/.hermes/sandboxes/docker/default/home/ojobinho/hermes/SKILL.md ~/.hermes/sk
 
 Ou peça ao próprio Hermes: "atualize o oJobinho" executa o `git pull` dentro do sandbox (a cópia da skill continua manual).
 
+Copie a skill de novo a cada atualização. Uma cópia antiga segue instruções antigas: por exemplo, não manda `salaryPeriod` no `score`, e aí o salário não é comparado com o piso.
+
 ## Limites
 
 Os mesmos de `AGENTS.md`: o Hermes prepara, o candidato envia. O navegador do Hermes não é caminho de envio. Nada de credenciais no repositório nem no sandbox.

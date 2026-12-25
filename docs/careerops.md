@@ -117,7 +117,7 @@ Copie `config/freelance.example.json` para `config/freelance.json` (fora do Git)
 - `fit_score`: 0 a 100. Dividido por 20, cabe no `fit_score` de `evaluate --record`.
 - `category`: o título decide. A descrição só conta quando o título não nomeia categoria, ou para desempatar.
 - `suggested_price`: sai de `default_price` da categoria, ou de `media_budget_tiers` quando o anúncio cita a verba de mídia em reais. Sem preço preenchido, vem `null`.
-- `media_budget_brl`: a verba mensal lida no anúncio. Verba por dia, semana, ano ou projeto, e número ambíguo como `R$ 2 000`, vêm `null` e não escolhem faixa. Sem período escrito, a verba é tida como mensal.
+- `media_budget_brl`: a verba mensal lida no anúncio. Verba por dia, semana, ano ou projeto, e número ambíguo como `R$ 2 000`, vêm `null` e não escolhem faixa. Verba descartada pelo período aparece em `flags`. Sem período escrito junto da verba, ela é tida como mensal.
 - `flags`: por que a nota caiu ou o projeto saiu.
 
 Chaves de cada categoria em `config/freelance.json`:
