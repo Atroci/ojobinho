@@ -104,6 +104,27 @@ export async function lerStdin(stdin = process.stdin) {
   return texto;
 }
 
+// Quantos argumentos cada comando usa e quais bandeiras aceita. CareerOps, indeed e motor têm leitor próprio.
+const ARGUMENTOS = {
+  iniciar: { max: 0 }, doctor: { max: 0 }, vagas: { max: 0 }, descobrir: { max: 0, bandeiras: ["--dry-run"] },
+  vaga: { max: 1 }, portal: { max: 1 }, capturar: { max: 1 }, duplicatas: { max: 1 }, pacote: { max: 1 }, greenhouse: { max: 1 },
+  historico: { max: 2 }, lever: { max: 2 }, proximo: { max: 3 },
+  buscar: { max: Infinity }, // texto livre: "-junior" é parte da busca
+};
+
+function conferirArgumentos(comando, valores) {
+  if (!Object.hasOwn(ARGUMENTOS, comando)) return;
+  const { max, bandeiras = [] } = ARGUMENTOS[comando];
+  const prefixo = comando === "buscar" ? "--" : "-";
+  let soltos = 0;
+  for (const valor of valores) {
+    if (bandeiras.includes(valor)) continue;
+    if (valor.startsWith(prefixo)) throw new TypeError(`Bandeira desconhecida: ${valor}. ${comando} ${bandeiras.length ? `só aceita ${bandeiras.join(", ")}` : "não aceita bandeiras"}.`);
+    soltos += 1;
+    if (soltos > max) throw new TypeError(`Argumento a mais: ${valor}. ${comando} aceita no máximo ${max}.`);
+  }
+}
+
 export async function main(args = process.argv.slice(2), io = console, base = process.cwd(), extras = {}) {
   const [comando = "ajuda", ...valores] = args;
   const valor = valores.join(" ");
@@ -116,6 +137,8 @@ export async function main(args = process.argv.slice(2), io = console, base = pr
     if (codigo) process.exitCode = codigo;
     return;
   }
+
+  conferirArgumentos(comando, valores);
 
   if (comando === "iniciar") {
     const criados = await iniciar(base);

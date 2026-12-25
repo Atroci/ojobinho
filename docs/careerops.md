@@ -10,7 +10,7 @@ No computador do operador não há cron. Uma rotina do Grok Bot dispara a varred
 node ojobinho.mjs scan --due --json
 ```
 
-`scan --all --json` ignora o relógio e ainda respeita o teto diário de cada fonte. `scan --source <id> --json` roda uma fonte, mesmo desligada na lista, se a política de acesso permitir rede.
+`scan --all --json` ignora o relógio e ainda respeita o teto diário de cada fonte. `scan --source <id> --json` roda uma fonte, mesmo desligada na lista, se a política de acesso permitir rede. Não combina com `--due`.
 
 O processo termina sozinho. A saída é um único objeto:
 

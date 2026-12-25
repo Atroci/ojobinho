@@ -110,7 +110,7 @@ node ojobinho.mjs ingest --source indeed --file data/input/indeed.json --json
 node ojobinho.mjs prepare --id ID --profile freelance --json
 ```
 
-Isso cria rascunho local. `submitted` vem `false`. Nunca envie.
+Isso cria rascunho local. `submitted` vem `false`. Nunca envie. Repetir com a vaga igual não cria outro: vem `already_existed: true` com o `application_id` e o `status` que já estavam gravados.
 
 Para o texto da proposta freelance, siga `modes/propor.md`:
 

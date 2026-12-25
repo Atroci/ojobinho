@@ -11,6 +11,7 @@ import { despachar } from "../lib/careerops/commands.mjs";
 import { abrirBanco } from "../lib/db/index.mjs";
 import { comandoIndeed } from "../lib/indeed/comandos.mjs";
 import { ingerirVaga } from "../lib/ingest.mjs";
+import { main } from "../ojobinho.mjs";
 
 const agora = new Date("2026-11-23T10:00:00.000Z");
 const regras = { emprego: {}, freelance: {} };
@@ -232,4 +233,73 @@ test("CLI: comando desconhecido sai com 1 e uso no stderr; ajuda sai com 0", asy
   assert.equal(bandeira.status, 1);
   assert.match(bandeira.stderr, /Bandeira desconhecida: --al/);
   assert.deepEqual(await readdir(join(base, "data")), []);
+});
+
+test("prepare repetido devolve a candidatura que já existe, mesmo enviada; vaga mudada cria outra", async () => {
+  const { base, ids } = await baseComVagas();
+  const preparar = async (dia, ...valores) => (await rodar(base, "prepare", ["--id", ids[0], ...valores, "--json"], { now: new Date(`2026-11-${dia}T10:00:00.000Z`) })).json();
+  const mudar = (description, dia) => {
+    const db = abrirBanco(base);
+    ingerirVaga(db, "sintetica", { native_id: "1", title: "Vaga sintética 1", company: "Empresa 1", url: "https://exemplo.test/1", description }, `2026-11-${dia}T10:00:00.000Z`);
+    db.close();
+  };
+  const primeira = await preparar(23);
+  assert.equal(primeira.already_existed, false);
+  const repetida = await preparar(24);
+  assert.deepEqual([repetida.application_id, repetida.status, repetida.already_existed], [primeira.application_id, "draft", true]);
+  assert.match(repetida.notice, /já existia/);
+  await rodar(base, "funnel", ["add", "--application", String(primeira.application_id), "--event", "sent", "--approved-by", "Pessoa Teste"]);
+  const enviada = await preparar(25);
+  assert.deepEqual([enviada.application_id, enviada.status, enviada.already_existed], [primeira.application_id, "sent", true]);
+  assert.equal(contar(base, "applications"), 1);
+
+  mudar("texto novo", 26);
+  // O outro perfil já grava o snapshot novo; ainda assim a vaga mudou para o perfil emprego.
+  const freelance = await preparar(26, "--profile", "freelance");
+  const mudada = await preparar(27);
+  assert.equal(new Set([primeira.application_id, freelance.application_id, mudada.application_id]).size, 3);
+  assert.deepEqual([mudada.status, mudada.already_existed], ["draft", false]);
+  assert.equal((await preparar(28)).application_id, mudada.application_id);
+});
+
+test("indeed login só aceita --json", async () => {
+  const base = await baseVazia();
+  for (const valores of [["login", "--dry-run"], ["login", "--country", "Portugal"], ["--limit=1", "entrar"]]) {
+    const linhas = [];
+    const extras = { porta: 0, timeoutMs: 50, abrir: async () => {}, fetchImpl: async () => assert.fail("rede") };
+    assert.equal(await comandoIndeed([...valores, "--json"], { log: (valor) => linhas.push(valor) }, base, extras), 1);
+    assert.match(JSON.parse(linhas.at(-1)).error, /não vale em indeed (login|entrar)/);
+  }
+});
+
+test("scan recusa --source com --due", async () => {
+  const base = await baseVazia();
+  await assert.rejects(() => rodar(base, "scan", ["--source", "boa", "--due"]), /--source não vale com --due/);
+  assert.equal(existsSync(join(base, "data")), false);
+});
+
+test("comando fora do CareerOps recusa bandeira desconhecida e argumento a mais antes de gravar", async () => {
+  const base = await baseVazia();
+  await mkdir(join(base, "config"), { recursive: true });
+  await mkdir(join(base, "data/input"), { recursive: true });
+  await writeFile(join(base, "config/fontes.json"), '{"fontes":[]}');
+  await writeFile(join(base, "data/pipeline.example.md"), "# Pipeline\n");
+  await writeFile(join(base, "data/input/x.json"), JSON.stringify({ sourceUrl: "https://exemplo.test/1", text: "texto" }));
+  const antes = (await readdir(base, { recursive: true })).sort();
+  const io = { log: () => {} };
+  const casos = [
+    ["descobrir", "--dryrun"], ["descobrir", "--dry-run=true"], ["descobrir", "-n"], ["descobrir", "dry-run"],
+    ["iniciar", "--x"], ["iniciar", "x"], ["doctor", "--x"], ["vagas", "--x"],
+    ["vaga", "https://exemplo.test/1", "--dry-run"], ["vaga", "https://exemplo.test/1", "https://exemplo.test/2"],
+    ["portal", "https://exemplo.test/1", "--x"], ["buscar", "designer", "--dry-run"],
+    ["capturar", "data/input/x.json", "--dry-run"], ["pacote", "data/input/x.json", "--dry-run"], ["duplicatas", "data/input/x.json", "outro"],
+    ["historico", "id", "data/input/x.json", "--dry-run"], ["proximo", "candidatura-enviada", "2026-08-14", "0", "1"],
+    ["greenhouse", "empresa", "--x"], ["lever", "empresa", "eu", "x"],
+  ];
+  for (const args of casos) await assert.rejects(() => main(args, io, base), /(Bandeira desconhecida|Argumento a mais): /, args.join(" "));
+  assert.deepEqual((await readdir(base, { recursive: true })).sort(), antes);
+
+  const linhas = [];
+  await main(["buscar", "designer", "remoto", "-junior"], { log: (valor) => linhas.push(valor) }, base);
+  assert.match(decodeURIComponent(linhas[0]).replaceAll("+", " "), /designer remoto -junior/);
 });
