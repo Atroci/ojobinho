@@ -91,7 +91,7 @@ Um `config/regras.json` antigo continua valendo como está. Se o `sources_allow`
 
 `evaluate --new` devolve no máximo 15 vagas. `--limit N` muda o teto. `total` é a fila inteira. `status` e `digest` contam pelo mesmo critério: aberta, dentro das regras e do perfil, sem candidatura enviada e sem avaliação do mesmo avaliador ou `baseline`. O avaliador é `grok` por padrão nos três; quem grava com outro nome passa `--bot NOME`.
 
-Vaga com candidatura enviada sai das duas filas, também com `--reavaliar`, e leva junto as cópias dela em outras fontes. Conta como enviada só a que foi registrada com `funnel add --application <id> --event sent --approved-by NOME`. Rascunho de `prepare` continua na fila, e `tracker.csv` não é lido. Anúncio com o mesmo título e empresa na mesma fonte da enviada continua, porque pode ser outra cidade. `evaluate --id` ainda mostra a vaga.
+Vaga com candidatura enviada sai das duas filas, também com `--reavaliar`, e leva junto as cópias dela em outras fontes. Conta como enviada só a que foi registrada com `funnel add --application <id> --event sent --approved-by NOME`. Rascunho de `prepare` continua na fila, e `tracker.csv` não é lido. Anúncio com o mesmo título e empresa na mesma fonte da enviada continua, porque pode ser outra cidade. `evaluate --id ID --profile PERFIL` ainda mostra a vaga.
 
 Bandeira desconhecida, bandeira sem o valor que ela pede e argumento solto param o comando com código 1, antes de rede e de gravação. `--limit 5` e `--limit=5` valem igual.
 
