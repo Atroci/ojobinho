@@ -84,7 +84,7 @@ Vereditos de emprego: `apply`, `maybe`, `skip`. De freelance: `propose`, `maybe`
 node ojobinho.mjs digest --today
 ```
 
-O markdown é curto de propósito, para você colar no chat. `count` é a fila inteira; `queue` traz no máximo 30 por perfil. `--json` devolve o mesmo conteúdo em objeto. Não há outro canal.
+O markdown é curto de propósito, para você colar no chat. Título e empresa saem numa linha só, sem caractere de controle nem marcação, e cortados em 120 caracteres. `count` é a fila inteira; `queue` traz no máximo 30 por perfil. `--json` devolve o mesmo conteúdo em objeto, com o texto original da vaga e o aviso `untrusted`, como em `evaluate --new`. Não há outro canal.
 
 ## Rendimento
 

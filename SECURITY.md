@@ -14,4 +14,4 @@ Fixtures adversariais sintéticas e um validador estrutural verificam esse contr
 
 ## Dados pessoais no Git
 
-O CI rejeita arquivos locais de perfil, currículo, pipeline e tracker, além de cargas em relatórios, saídas, snapshots de vagas, candidaturas e entrevistas. Somente exemplos documentados, `.gitkeep` e avaliações sintéticas em `test/fixtures/` podem ser versionados.
+O CI rejeita arquivos locais de perfil, currículo, pipeline, tracker, configuração privada, `.env` e bancos SQLite, qualquer arquivo rastreado que o `.gitignore` ignore, além de cargas em relatórios, saídas, snapshots de vagas, candidaturas e entrevistas. Somente exemplos documentados, `.gitkeep` e avaliações sintéticas em `test/fixtures/` podem ser versionados.
