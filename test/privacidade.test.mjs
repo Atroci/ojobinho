@@ -269,3 +269,9 @@ test("ats-dataset recusa redirecionamento no parquet", async () => {
   assert.deepEqual(pedidos.at(-1), [parquet, "error"]);
   assert.equal(pedidos.length, 2);
 });
+
+test("limpeza do digest não trava com título hostil", () => {
+  const inicio = performance.now();
+  for (const sinal of ["\u009d", "\u009b", "\u001b]", "\u001b[", "<", "*", "(", "\u200d"]) limparParaMarkdown(sinal.repeat(100_000));
+  assert.ok(performance.now() - inicio < 2000);
+});
