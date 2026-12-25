@@ -111,8 +111,9 @@ export default {
     }
     const projetos = json?.result?.projects;
     if (!Array.isArray(projetos)) throw new Error("freelancer: resposta sem projects");
-    return { listings: projetos.filter((projeto) => dentroDoPiso(projeto, params ?? {})), errors: [] };
+    return { listings: projetos.filter((projeto) => encerrado(projeto) || dentroDoPiso(projeto, params ?? {})), errors: [] };
   },
+  closed: (projeto) => (encerrado(projeto) ? String(projeto.id ?? "") : ""),
   filtered: encerrado,
   normalize: normalizarFreelancer,
 };

@@ -160,13 +160,15 @@ A regra segue o detetor do career-ops (MIT, `detect-reposts.mjs`). O código é 
 
 ### Vaga que some da fonte
 
-Sumir só encerra a vaga (`gone`) quando a fonte foi lida inteira, sem erro e sem linha ilegível. Contam como leitura inteira Greenhouse, Lever, Ashby, Workable, Oracle HCM, sitemap e `ats-dataset`, e só quando a corrida não sai `partial`. Sitemap e `ats-dataset` com zero vagas não encerram nada.
+Sumir só encerra a vaga (`gone`) quando a fonte foi lida inteira, sem erro e sem linha ilegível. Contam como leitura inteira Greenhouse, Lever, Ashby, Workable, Oracle HCM, sitemap e `ats-dataset`, e só quando a corrida não sai `partial`. Sitemap e `ats-dataset` com zero vagas não encerram nada. Conta Workable com `enabled: false` e sitemap filho saltado (outro host ou `.gz`) fazem da leitura uma janela. Já tirar uma conta, um tenant ou um local da configuração encerra as vagas dele na leitura completa seguinte.
 
-Todas as outras fontes são janelas: RSS, busca, últimas N ou página com teto. Sair da janela não quer dizer que o anúncio fechou, por isso a corrida fica `ok` e a vaga continua na fila. Ela passa a `gone` depois de 30 dias sem ser vista (`DIAS_SEM_VER`, em `lib/ingest.mjs`). O prazo só é aplicado quando a própria fonte acabou de ser lida sem erro e sem suspeita. Fonte que não correu e vaga que entrou por `ingest` não vencem. Se a vaga reaparece, volta a ficar ativa.
+Todas as outras fontes são janelas: RSS, busca, últimas N ou página com teto. Sair da janela não quer dizer que o anúncio fechou, por isso a corrida fica `ok` e a vaga continua na fila. Ela passa a `gone` 30 dias depois da primeira leitura boa que não a trouxe (`DIAS_SEM_VER`, em `lib/ingest.mjs`), e só numa corrida em que a própria fonte foi lida sem erro e sem suspeita. Pausa, falha e leitura suspeita não gastam prazo. Vaga que entrou por `ingest` não vence. Leitura `partial` só porque parou no teto de páginas ou linhas conta como janela; `partial` por erro não conta, então uma fonte com um feed ou uma conta sempre em falha não encerra nada até o erro ser corrigido ou o item sair da configuração.
 
-`suspect: true` numa fonte quer dizer que a leitura não foi aceita: caiu para menos de metade, veio vazia pela primeira vez, ou (99Freelas e Net-Empregos) não trouxe nenhum cartão, o que pode ser página de bloqueio. Nada é encerrado nessa corrida. RSS sem envelope `rss` ou `feed` é erro, não feed vazio. Se chegam linhas e nenhuma é reconhecida, a fonte sai `partial` com o motivo em `error`.
+Se a própria fonte manda a vaga como fechada (Manfred e Freelancer.com), ela passa a `gone` na hora, em qualquer leitura. Se a vaga reaparece, volta a ficar ativa.
 
-Para quem escreve adaptador: `fetch` devolve `exhaustive: true` só se leu o inventário inteiro (sem isso, a ausência não encerra), e `unconfirmed: true` se não dá para confiar no vazio. `filtered(linha)` diz quais linhas `normalize` recusa de propósito.
+`suspect: true` numa fonte quer dizer que a leitura não foi aceita: caiu para menos de metade, veio vazia pela primeira vez, ou (99Freelas e Net-Empregos) não trouxe nenhum cartão, o que pode ser página de bloqueio. Nada é encerrado nessa corrida. RSS sem envelope inteiro, ou Atom com entradas, é erro, não feed vazio. Se chegam linhas e nenhuma é reconhecida, a fonte sai `partial` com o motivo em `error`.
+
+Para quem escreve adaptador: `fetch` devolve `exhaustive: true` só se leu o inventário inteiro (sem isso, a ausência não encerra), e `unconfirmed: true` se não dá para confiar no vazio. `capped: true` diz que o único problema foi parar no teto. `filtered(linha)` diz quais linhas `normalize` recusa de propósito, e `closed(linha)` devolve o id nativo da linha que a fonte declara fechada.
 
 ## O que não é varrido
 

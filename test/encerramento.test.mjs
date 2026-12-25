@@ -113,16 +113,18 @@ test("linha ilegível no quadro inteiro impede o encerramento", async () => {
   assert.deepEqual(c.contar(), { active: 3 });
 });
 
-test("em janela, 30 dias sem ver encerra; antes disso, não", async () => {
+test("em janela, encerra 30 dias depois da primeira leitura boa que não trouxe a vaga", async () => {
   const c = await cenario("arbeitnow");
   await c.varrer(0, async () => arbeitnow(5));
-  await c.varrer(29, async () => arbeitnow(5, 3));
-  assert.deepEqual(c.contar(), { active: 8 });
-  await c.varrer(30, async () => arbeitnow(5, 3));
+  for (const n of [10, 39]) {
+    await c.varrer(n, async () => arbeitnow(5, 3));
+    assert.deepEqual(c.contar(), { active: 8 });
+  }
+  await c.varrer(40, async () => arbeitnow(5, 3));
   assert.deepEqual(c.contar(), { active: 5, gone: 3 });
   const [antiga] = c.consultar("SELECT last_seen_at FROM listings WHERE native_id = 's0'");
   assert.equal(antiga.last_seen_at, dia(0).toISOString());
-  await c.varrer(31, async () => arbeitnow(5));
+  await c.varrer(41, async () => arbeitnow(5));
   assert.deepEqual(c.contar(), { active: 8 });
 });
 
@@ -140,7 +142,12 @@ test("prazo de 30 dias não corre em leitura falhada, parcial, suspeita, de outr
   const suspeita = await c.varrer(41, async () => arbeitnow(2, 50));
   assert.equal(suspeita.suspect, true);
   assert.deepEqual(c.contar(), { active: 16 });
-  await c.varrer(42, async () => arbeitnow(2, 50));
+  // Pausa, falha e leitura suspeita não contam: a primeira leitura boa sem as vagas é a do dia 42.
+  for (const n of [42, 71]) {
+    await c.varrer(n, async () => arbeitnow(2, 50));
+    assert.deepEqual(c.contar(), { active: 16 });
+  }
+  await c.varrer(72, async () => arbeitnow(2, 50));
   assert.deepEqual(c.contar(), { active: 4, gone: 12 });
   assert.deepEqual(c.consultar("SELECT DISTINCT status FROM listings WHERE title = 'Da pessoa'"), [{ status: "active" }]);
 });
@@ -266,4 +273,116 @@ test("descobrir só marca indisponível na segunda resposta vazia seguida", asyn
   assert.deepEqual(estados(fechadas), ["indisponivel", "indisponivel"]);
   assert.equal(fechadas.some((vaga) => "emptyStreak" in vaga), false);
   assert.deepEqual(estados(await rodar(6, [vagas[0]])).sort(), ["ativa", "indisponivel"]);
+});
+
+test("corrida gravada por versão antiga, sem status, não inicia o prazo", async () => {
+  const c = await cenario("arbeitnow");
+  await c.varrer(0, async () => arbeitnow(5));
+  await c.varrer(1, async () => arbeitnow(5, 3));
+  const db = abrirBanco(c.base);
+  db.exec("UPDATE run_sources SET status = NULL");
+  db.close();
+  await c.varrer(40, async () => arbeitnow(5, 3));
+  assert.deepEqual(c.contar(), { active: 8 });
+});
+
+test("linha que a fonte declara fechada encerra a vaga na hora, mesmo em janela", async () => {
+  const manfred = (fechadas) => json(serie(12, (i) => ({ id: i + 1, slug: `d${i}`, position: `Dev ${i}`, status: i < fechadas ? "CLOSED" : "ACTIVE" })));
+  const freelancer = (fechadas, minimo = 500) => json({ result: { projects: serie(12, (i) => ({
+    id: i + 1, title: `Site ${i}`, seo_url: `web/site-${i}`, status: i < fechadas ? "closed" : "active", budget: { maximum: i < 6 ? minimo : 500 },
+  })) } });
+  for (const [id, params, corpo] of [["manfred", {}, manfred], ["freelancer", { min_budget: 100 }, freelancer]]) {
+    const c = await cenario(id, params);
+    await c.varrer(0, async () => corpo(0));
+    await c.varrer(1, async () => corpo(4, 50));
+    assert.deepEqual(c.contar(), { active: 8, gone: 4 }, id);
+    await c.varrer(2, async () => corpo(0));
+    assert.deepEqual(c.contar(), { active: 12 }, id);
+  }
+  // Orçamento abaixo do piso é filtro da pessoa, não fecho.
+  const c = await cenario("freelancer", { min_budget: 100 });
+  await c.varrer(0, async () => freelancer(0));
+  await c.varrer(1, async () => freelancer(0, 50));
+  assert.deepEqual(c.contar(), { active: 12 });
+});
+
+test("sitemap cortado é erro e filho saltado não deixa encerrar", async () => {
+  const params = { company: "Acme", sitemap_url: "https://acme.test/sitemap.xml", job_path: "^/jobs/(?<slug>[a-z0-9-]+)$" };
+  const urls = (de, ate) => serie(ate - de, (i) => `<url><loc>https://acme.test/jobs/v${i}</loc></url>`, de).join("");
+  const c = await cenario("sitemap", params);
+  await c.varrer(0, async () => texto(`<urlset>${urls(0, 12)}</urlset>`, "application/xml"));
+  const cortado = await c.varrer(1, async () => texto(`<urlset>${urls(0, 7)}<url><lo`, "application/xml"));
+  assert.equal(cortado.status, "fail");
+  assert.deepEqual(c.contar(), { active: 12 });
+
+  for (const filho of ["https://acme.test/b.xml.gz", "https://outro.test/b.xml"]) {
+    const d = await cenario("sitemap", params);
+    const servir = (segundo) => async (url) => texto(String(url).endsWith("/sitemap.xml")
+      ? `<sitemapindex><sitemap><loc>https://acme.test/a.xml</loc></sitemap><sitemap><loc>${segundo}</loc></sitemap></sitemapindex>`
+      : `<urlset>${String(url).endsWith("/a.xml") ? urls(0, 7) : urls(7, 12)}</urlset>`, "application/xml");
+    await d.varrer(0, servir("https://acme.test/b.xml"));
+    assert.equal((await d.varrer(1, servir(filho))).status, "ok");
+    assert.deepEqual(d.contar(), { active: 12 }, filho);
+  }
+});
+
+test("conta Workable desligada não tem as vagas encerradas de imediato", async () => {
+  const contas = (ligada) => ({ accounts: [{ slug: "a", company: "A" }, { slug: "b", company: "B", enabled: ligada }] });
+  const ler = (params) => executarFonte({ id: "workable", params }, reais.get("workable"), aprovada, {
+    sleep: async () => {},
+    fetchImpl: async () => json({ jobs: [{ title: "Dev", shortcode: "A", url: "https://apply.workable.com/j/A" }] }),
+  });
+  assert.equal((await ler(contas(true))).exhaustive, true);
+  const desligada = await ler(contas(false));
+  assert.equal(desligada.exhaustive, false);
+  assert.equal(desligada.partial, false);
+});
+
+test("envelope RSS aceita variações válidas e recusa Atom com entradas", async () => {
+  const itens = serie(3, (i) => `<item><title>Dev ${i}</title><link>https://nodesk.co/jobs/${i}</link></item>`).join("");
+  const casos = {
+    bom: [`\uFEFF<?xml version="1.0"?><rss><channel>${itens}</channel></rss>`, "ok", 3],
+    doctype: [`<?xml version="1.0"?><!DOCTYPE rss PUBLIC "-//Netscape//DTD RSS 0.91//EN" "x"><rss><channel>${itens}</channel></rss>`, "ok", 3],
+    rdf: [`<RDF xmlns="http://www.w3.org/1999/02/22-rdf-syntax-ns#">${itens}</RDF>`, "ok", 3],
+    aviso: [`<br />\n<b>Notice</b>: x\n<rss>${itens}</rss>`, "ok", 3],
+    fechado: ['<rss version="2.0"/>', "ok", 0],
+    atomVazio: ['<feed xmlns="http://www.w3.org/2005/Atom"></feed>', "ok", 0],
+    atom: ['<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Dev</title></entry></feed>', "fail", 0],
+    html: [`<!DOCTYPE html><html><body><rss>${itens}</rss></body></html>`, "fail", 0],
+    tagParecida: ["<feed-back></feed-back>", "fail", 0],
+  };
+  for (const [nome, [corpo, status, linhas]] of Object.entries(casos)) {
+    const c = await cenario("nodesk");
+    const lida = await c.varrer(0, async () => texto(corpo, "application/xml"));
+    assert.deepEqual([lida.status, lida.rows], [status, linhas], nome);
+  }
+});
+
+test("leitura que só parou no teto continua parcial, mas deixa a vaga vencer; com erro, não", async () => {
+  const vaga = (i) => ({ Id: String(i), Title: `Analyst ${i}`, PrimaryLocation: "Porto", PrimaryLocationCountry: "PT" });
+  const tenants = [{ host: "estm.fa.em2.oraclecloud.com", siteNumber: "CX_1", company: "Acme" }];
+  const pagina = (inicio) => async () => json({ items: [{ TotalJobsCount: 90, requisitionList: serie(2, vaga, inicio) }] });
+  const c = await cenario("oracle-hcm", { limit: 2, max_pages: 1, tenants });
+  await c.varrer(0, pagina(1));
+  assert.equal((await c.varrer(1, pagina(3))).status, "partial");
+  await c.varrer(30, pagina(3));
+  assert.deepEqual(c.contar(), { active: 4 });
+  await c.varrer(31, pagina(3));
+  assert.deepEqual(c.contar(), { active: 2, gone: 2 });
+
+  const outro = { host: "ecyq.fa.em2.oraclecloud.com", siteNumber: "CX_1", company: "Caiu" };
+  const d = await cenario("oracle-hcm", { limit: 2, max_pages: 1, tenants: [...tenants, outro] });
+  const comFalha = (inicio) => async (url) => (String(url).includes("ecyq") ? new Response("no", { status: 404 }) : pagina(inicio)());
+  for (const [n, inicio] of [[0, 1], [1, 3], [40, 3], [80, 3]]) await d.varrer(n, comFalha(inicio));
+  assert.deepEqual(d.contar(), { active: 4 });
+});
+
+test("Oracle: linha sem local descartada impede o encerramento", async () => {
+  const c = await cenario("oracle-hcm", { tenants: [{ host: "estm.fa.em2.oraclecloud.com", siteNumber: "CX_1", company: "Acme" }] });
+  const servir = (semLocal) => async () => json({ items: [{ TotalJobsCount: 4, requisitionList: serie(4, (i) => ({
+    Id: String(i), Title: `Analyst ${i}`, ...(i <= semLocal ? {} : { PrimaryLocation: "Porto", PrimaryLocationCountry: "PT" }),
+  }), 1) }] });
+  await c.varrer(0, servir(0));
+  assert.equal((await c.varrer(1, servir(1))).status, "ok");
+  assert.deepEqual(c.contar(), { active: 4 });
 });

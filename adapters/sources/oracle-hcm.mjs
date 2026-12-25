@@ -299,6 +299,8 @@ export default {
     const maxPaginas = inteiro(params?.max_pages, MAX_PAGINAS, MAX_PAGINAS);
     const listings = [];
     const vistos = new Set();
+    let tetos = 0;
+    let semLocal = 0;
     let jaPediu = false;
     const intervalo = async () => {
       if (!jaPediu) {
@@ -330,8 +332,12 @@ export default {
             total = pagina.total;
             for (const vaga of pagina.lista) {
               lidas += 1;
-              if (vaga?.PrimaryLocation || vaga?.PrimaryLocationCountry || secundarios(vaga).length) comLocal += 1;
-              if (!manterOracleHcm(vaga, { location: consulta.location })) continue;
+              const temLocal = Boolean(vaga?.PrimaryLocation || vaga?.PrimaryLocationCountry || secundarios(vaga).length);
+              if (temLocal) comLocal += 1;
+              if (!manterOracleHcm(vaga, { location: consulta.location })) {
+                if (!temLocal) semLocal += 1;
+                continue;
+              }
               const id = String(vaga?.Id ?? "").trim();
               // Id ilegível segue adiante: normalize recusa e a leitura deixa de valer como completa.
               if (ID_VAGA.test(id)) {
@@ -354,6 +360,8 @@ export default {
           errors.push(`oracle-hcm: ${tenant.company}: ${erro.message}`);
         }
         if (!falhou && offset < total) {
+          // Página curta antes do total é resposta estranha, não teto.
+          if (paginas >= maxPaginas) tetos += 1;
           const paginaRotulo = maxPaginas === 1 ? "página" : "páginas";
           errors.push(`oracle-hcm: ${tenant.company}: teto de ${maxPaginas} ${paginaRotulo}`);
           break;
@@ -362,7 +370,7 @@ export default {
       // Sem local em nenhuma linha, o filtro geográfico tira tudo por engano.
       if (lidas > 0 && comLocal === 0) errors.push(`oracle-hcm: ${tenant.company}: vagas sem campo de local`);
     }
-    return { listings, errors, exhaustive: errors.length === 0 };
+    return { listings, errors, capped: tetos > 0 && errors.length === tetos, exhaustive: errors.length === 0 && semLocal === 0 };
   },
   normalize: normalizarOracleHcm,
 };

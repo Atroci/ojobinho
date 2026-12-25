@@ -274,6 +274,7 @@ export default {
     if (!porAts || typeof porAts !== "object") throw new Error("ats-dataset: manifesto sem by_ats");
     const listings = [];
     const errors = [];
+    let tetos = 0;
     const vistos = new Set();
     for (const nome of ats) {
       if (listings.length || errors.length) await pausa(ctx, 300);
@@ -290,13 +291,16 @@ export default {
           vistos.add(chave);
           listings.push(linha);
         }
-        if (lido.truncado) errors.push(`ats-dataset: ${nome} truncado no teto de linhas`);
+        if (lido.truncado) {
+          tetos += 1;
+          errors.push(`ats-dataset: ${nome} truncado no teto de linhas`);
+        }
       } catch (erro) {
         errors.push(erro.message);
       }
       if (listings.length >= maxRows) break;
     }
-    return { listings, errors, exhaustive: listings.length > 0 && errors.length === 0 };
+    return { listings, errors, capped: tetos > 0 && errors.length === tetos, exhaustive: listings.length > 0 && errors.length === 0 };
   },
   filtered: (linha) => !manterAts(linha) || hostProibido(linha.url),
   normalize: normalizarAts,

@@ -76,7 +76,8 @@ export default {
       }
     }
     if (pedidas > 0 && listings.length === 0 && errors.length > 0) throw new Error(errors.join("; "));
-    return { listings, errors, partial: errors.length > 0, exhaustive: pedidas > 0 && errors.length === 0 };
+    // Conta desligada não foi lida: as vagas dela não podem fechar por ausência.
+    return { listings, errors, partial: errors.length > 0, exhaustive: pedidas > 0 && pedidas === contas.length && errors.length === 0 };
   },
   normalize: normalizarWorkable,
 };

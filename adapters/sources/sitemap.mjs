@@ -41,8 +41,8 @@ function locs(xml) {
 
 export function analisarSitemap(xml, { jobPath, company, origem }) {
   const corpo = String(xml ?? "");
+  if (!/<(urlset|sitemapindex)\b(?:[^>]*\/>|[\s\S]*<\/\1\s*>)/i.test(corpo)) throw new Error("sitemap: resposta sem urlset ou sitemapindex inteiro");
   if (/<sitemapindex\b/i.test(corpo)) return { index: locs(corpo), listings: [] };
-  if (!/<urlset\b/i.test(corpo)) throw new Error("sitemap: resposta sem urlset ou sitemapindex");
   const origemUrl = origem ? new URL(origem) : null;
   const listings = [];
   for (const loc of locs(corpo)) {
@@ -111,16 +111,22 @@ export default {
     const listings = [...lido.listings];
     const errors = [];
     let partial = false;
+    let saltado = false;
+    let tetos = 0;
     if (lido.index) {
       const filhos = [];
       for (const loc of lido.index) {
         const filho = resolverSitemap(loc);
-        if (!filho || new URL(filho).hostname !== host) continue;
+        if (!filho || new URL(filho).hostname !== host) {
+          saltado = true;
+          continue;
+        }
         if (filtro && !filtro.test(filho)) continue;
         filhos.push(filho);
       }
       if (filhos.length > maxSitemaps) {
         partial = true;
+        tetos += 1;
         errors.push("sitemap: teto de sitemaps filhos");
       }
       for (const filho of filhos.slice(0, maxSitemaps)) {
@@ -142,10 +148,11 @@ export default {
     if (listings.length > maxUrls) {
       listings.length = maxUrls;
       partial = true;
+      tetos += 1;
       errors.push("sitemap: teto de URLs");
     }
     // Zero vagas pode ser só mudança de endereço: job_path deixou de casar.
-    return { listings, errors, partial, exhaustive: !partial && listings.length > 0 };
+    return { listings, errors, partial, capped: tetos > 0 && errors.length === tetos, exhaustive: !partial && !saltado && listings.length > 0 };
   },
   normalize: normalizarSitemap,
 };
