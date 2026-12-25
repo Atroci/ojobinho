@@ -14,3 +14,9 @@
 ## [2026-12-23] change | Nota freelance determinística em lib/freelance e comando `pontuar`: habilidade em comum obrigatória, categoria pelo título e preço sugerido a partir de config/freelance.json
 ## [2026-12-23] fix | 99Freelas: número de propostas e cliente voltam a ser lidos da listagem; entram prazo, categoria, nível, habilidades e avaliação do cliente, sem pedido a mais
 ## [2026-12-23] change | Comando `rascunho` monta proposta freelance para revisão só com a configuração da pessoa e marca o que falta; passo a passo em modes/propor.md
+## [2026-12-25] fix | Vaga só fecha por ausência depois de leitura completa; fonte em janela fecha 30 dias depois da primeira leitura boa sem a vaga
+## [2026-12-25] fix | Bandeira ou argumento desconhecido para o comando antes de rede e de gravação; `prepare` repetido devolve a candidatura que já existe
+## [2026-12-25] fix | Ajuste local de agenda e de fontes mantém tetos, pisos e params publicados; valor inválido avisa
+## [2026-12-25] fix | Motor só compara salário anual com piso anual e não inventa fato do candidato; verba de mídia só conta quando é mensal
+## [2026-12-25] fix | Fila única por perfil pela configuração atual, com aviso de fonte escondida; `migrar-descobertas` leva as candidaturas para o id novo
+## [2026-12-25] security | Validador recusa arquivo privado versionado; digest e CSV limpam texto de vaga; `ingest` só lê dentro do diretório de trabalho

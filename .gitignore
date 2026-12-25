@@ -6,6 +6,9 @@ node_modules/
 config/perfil.md
 config/fontes.json
 curriculo.md
+/[Cc]urriculo*
+/[Cc]urrículo*
+!/curriculo.example.md
 tracker.csv
 data/*
 !data/pipeline.example.md
@@ -15,7 +18,11 @@ data/indeed-mcp-auth.json.tmp
 *.sqlite-journal
 *.sqlite-wal
 *.sqlite-shm
+*.sqlite3*
 *.db
+*.db-journal
+*.db-wal
+*.db-shm
 config/perfis/*
 !config/perfis/*.example.md
 config/regras.json

@@ -72,9 +72,11 @@ Grave assim, no stdin:
 
 ```bash
 node ojobinho.mjs evaluate --record <<'JSON'
-{"listing_id":"ID","profile_id":"freelance","evaluator":"grok","verdict":"maybe","fit_score":3,"model":"grok","prompt_version":"avaliar-freelance@1","json":{"recommendation":"maybe","reasons":["escopo pouco claro"],"estimated_hours":null,"effective_hourly_rate":null}}
+{"listing_id":"ID","content_hash":"HASH","profile_id":"freelance","evaluator":"grok","verdict":"maybe","fit_score":3,"model":"grok","prompt_version":"avaliar-freelance@1","json":{"recommendation":"maybe","reasons":["escopo pouco claro"],"estimated_hours":null,"effective_hourly_rate":null}}
 JSON
 ```
+
+Em `content_hash`, copie o `listing.content_hash` que o `evaluate --id ID` mostrou junto do texto que você leu. Se a vaga mudou depois, a gravação é recusada: leia de novo e avalie o texto atual.
 
 Vereditos de emprego: `apply`, `maybe`, `skip`. De freelance: `propose`, `maybe`, `skip`.
 
@@ -84,7 +86,7 @@ Vereditos de emprego: `apply`, `maybe`, `skip`. De freelance: `propose`, `maybe`
 node ojobinho.mjs digest --today
 ```
 
-O markdown é curto de propósito, para você colar no chat. `count` é a fila inteira; `queue` traz no máximo 30 por perfil. `--json` devolve o mesmo conteúdo em objeto. Não há outro canal.
+O markdown é curto de propósito, para você colar no chat. Título e empresa saem numa linha só, cortados em 120 caracteres. Saem do texto: caractere de controle, crase, colchete, `*`, `_` e `~` de ênfase, e sinal de título, lista ou citação no começo (número inicial fica). `*` e `~` com sentido, como em `5*` e `10~20`, viram um sinal parecido, aspas duplas viram simples e `<` de tag vira `‹`. URL com `://` ou `www.` vira `(link)`; domínio solto e e-mail ficam. `count` é a fila inteira; `queue` traz no máximo 30 por perfil. `--json` devolve o mesmo conteúdo em objeto, com o texto original da vaga e o aviso `untrusted`, como em `evaluate --new`. Não há outro canal.
 
 ## Rendimento
 
