@@ -498,6 +498,24 @@
       "hosts": ["apply.workable.com"],
       "notes": "Widget público de cada conta em params.accounts. O XML global www.workable.com/boards/workable.xml não é pedido. Ideia do career-ops (MIT, 02e76070) e do ats-scrapers v0.4.0 (MIT); o coletor é local."
     },
+    "hww-ats": {
+      "profile": ["emprego"],
+      "discovery": "yes",
+      "project_detail": "partial",
+      "client_info": "no",
+      "notifications": "no",
+      "application_actions": "no",
+      "access_policy": "approved",
+      "method": "public-json",
+      "hosts": [
+        "boards-api.greenhouse.io",
+        "api.lever.co",
+        "api.eu.lever.co",
+        "api.ashbyhq.com",
+        "apply.workable.com"
+      ],
+      "notes": "Lote rotativo dos boards ATS verificados a partir de hiring-without-whiteboards (só JSON público). Pula slugs já configurados como fonte direta. Erro por empresa não falha o lote. exhaustive=false por causa da rotação."
+    },
     "sitemap": {
       "profile": ["emprego"],
       "discovery": "yes",

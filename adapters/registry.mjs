@@ -9,6 +9,7 @@ export const IDS_ADAPTADORES = [
   "linkedin-email", "freelancer", "ats-dataset", "jobgether", "wordpress-jobs", "fourdayweek",
   "oracle-hcm", "itjobs", "workable", "sitemap",
   "carga-de-trabalhos", "realworkfromanywhere", "a16z-speedrun", "joonow",
+  "hww-ats",
   "careerops-bridge", "manual",
 ];
 

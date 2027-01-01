@@ -29,6 +29,7 @@
     "lever": "node ojobinho.mjs lever",
     "evals": "node evals/replay.mjs evals/expected.json",
     "security": "node scripts/security/validate.mjs",
+    "discover-hww-ats": "node scripts/discover-hww-ats.mjs",
     "test": "node --disable-warning=ExperimentalWarning --test"
   },
   "license": "Apache-2.0",
